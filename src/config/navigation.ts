@@ -1,0 +1,63 @@
+import {
+  Building2,
+  Gauge,
+  History,
+  Inbox,
+  Mail,
+  MapPinned,
+  Package,
+  ShieldCheck,
+  Store,
+  Truck,
+  UserRound,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import type { Role } from "@/config/roles";
+import { ROUTES } from "@/config/routes";
+
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+}
+
+export const NAVIGATION: Record<Role, NavItem[]> = {
+  CLIENT: [{ label: "Mon profil", href: ROUTES.account, icon: UserRound }],
+  MERCHANT: [
+    { label: "Tableau de bord", href: ROUTES.merchant, icon: Gauge },
+    { label: "Mes boutiques", href: `${ROUTES.merchant}/shops`, icon: Store },
+  ],
+  COURIER: [
+    { label: "Missions", href: `${ROUTES.courier}/missions`, icon: Truck },
+    { label: "Propositions", href: `${ROUTES.courier}/proposals`, icon: Inbox },
+    { label: "Invitations", href: `${ROUTES.courier}/invitations`, icon: Mail },
+    { label: "Historique", href: `${ROUTES.courier}/history`, icon: History },
+    { label: "Revenus", href: `${ROUTES.courier}/earnings`, icon: Wallet },
+  ],
+  DELIVERY_COMPANY: [
+    { label: "Mes entreprises", href: ROUTES.company, icon: Building2 },
+  ],
+  ADMIN: [
+    { label: "Vue d'ensemble", href: ROUTES.admin, icon: Gauge },
+    {
+      label: "Validations",
+      href: `${ROUTES.admin}/verification`,
+      icon: ShieldCheck,
+    },
+    { label: "Livraisons", href: `${ROUTES.admin}/deliveries`, icon: Package },
+    {
+      label: "Zones et tarifs",
+      href: `${ROUTES.admin}/pricing`,
+      icon: MapPinned,
+    },
+    { label: "Comptes", href: `${ROUTES.admin}/users`, icon: Users },
+  ],
+};
+
+export const ACCOUNT_NAV: NavItem = {
+  label: "Mon compte",
+  href: ROUTES.account,
+  icon: UserRound,
+};
