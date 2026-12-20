@@ -13,13 +13,11 @@ export async function proxy(request: NextRequest) {
   const refresh = request.cookies.get(SESSION.refreshCookie)?.value;
   let hasSession = Boolean(access ?? refresh);
 
-  // Le cookie d'accès expire avant le jeton : on le renouvelle ici, une seule fois
   if (!access && refresh && !pathname.startsWith("/api/auth/")) {
     const apiUrl = (process.env.API_URL ?? "").replace(/\/+$/, "");
     const result = await refreshTokens(apiUrl, refresh);
 
     if (result.status === "ok") {
-      // Les routes et pages qui suivent voient déjà les nouveaux cookies
       request.cookies.set(SESSION.accessCookie, result.tokens.accessToken);
       request.cookies.set(SESSION.refreshCookie, result.tokens.refreshToken);
       apply.push((response) => setSessionCookies(response.cookies, result.tokens));

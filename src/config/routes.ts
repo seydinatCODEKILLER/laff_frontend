@@ -33,10 +33,7 @@ const startsWithPath = (pathname: string, prefix: string) =>
   pathname === prefix || pathname.startsWith(`${prefix}/`);
 
 export function requiredRoleFor(pathname: string): Role | null {
-  return (
-    ROLE_SPACES.find(({ prefix }) => startsWithPath(pathname, prefix))?.role ??
-    null
-  );
+  return ROLE_SPACES.find(({ prefix }) => startsWithPath(pathname, prefix))?.role ?? null;
 }
 
 const AUTH_PAGES: readonly string[] = [
@@ -52,3 +49,11 @@ export const isProtectedPath = (pathname: string) =>
   requiredRoleFor(pathname) !== null ||
   startsWithPath(pathname, ROUTES.account) ||
   pathname === ROUTES.verifyEmail;
+
+/** Empêche une redirection vers un autre site après la connexion */
+export function safeRedirectPath(next?: string | null): string | null {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\"))
+    return null;
+  if (next === "/api" || next.startsWith("/api/")) return null;
+  return next;
+}

@@ -11,7 +11,6 @@ export async function requireSession(): Promise<SessionUser> {
   const session = await getSession();
   if (session) return session;
 
-  // Des cookies existent mais le backend refuse la session : on les nettoie d'abord
   const store = await cookies();
   const hasCookies = store.has(SESSION.accessCookie) || store.has(SESSION.refreshCookie);
   redirect(hasCookies ? "/api/auth/session-expired" : ROUTES.login);

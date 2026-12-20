@@ -12,3 +12,7 @@ export class ApiError extends Error {
 }
 
 export const isApiError = (error: unknown): error is ApiError => error instanceof ApiError;
+
+export function getErrorMessage(error: unknown): string {
+  return isApiError(error) ? error.message : "Une erreur inattendue est survenue";
+}
