@@ -5,8 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
+    --font-heading: var(--font-display);
+    --font-sans: var(--font-body);
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-success: var(--success);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,72 +51,79 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    /* LAFF : encre marine + jaune taxi de Dakar */
+    --background: #fbfbfa;
+    --foreground: #0f1b2d;
+    --card: #ffffff;
+    --card-foreground: #0f1b2d;
+    --popover: #ffffff;
+    --popover-foreground: #0f1b2d;
+    --primary: #0f1b2d;
+    --primary-foreground: #fbfbfa;
+    --secondary: #eef1f1;
+    --secondary-foreground: #0f1b2d;
+    --muted: #eef1f1;
+    --muted-foreground: #556275;
+    --accent: #eef1f1;
+    --accent-foreground: #0f1b2d;
+    --destructive: #d23b3b;
+    --border: #dde2e5;
+    --input: #b9c3cb;
+    --ring: #3a5a85;
+    --brand: #ffc400;
+    --brand-foreground: #0f1b2d;
+    --success: #14804a;
+    --chart-1: #0f1b2d;
+    --chart-2: #3a5a85;
+    --chart-3: #ffc400;
+    --chart-4: #14804a;
+    --chart-5: #8a97a8;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: #ffffff;
+    --sidebar-foreground: #0f1b2d;
+    --sidebar-primary: #0f1b2d;
+    --sidebar-primary-foreground: #fbfbfa;
+    --sidebar-accent: #eef1f1;
+    --sidebar-accent-foreground: #0f1b2d;
+    --sidebar-border: #dde2e5;
+    --sidebar-ring: #3a5a85;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: #0b1424;
+    --foreground: #f3f5f6;
+    --card: #12203a;
+    --card-foreground: #f3f5f6;
+    --popover: #12203a;
+    --popover-foreground: #f3f5f6;
+    --primary: #ffc400;
+    --primary-foreground: #0f1b2d;
+    --secondary: #1a2a46;
+    --secondary-foreground: #f3f5f6;
+    --muted: #1a2a46;
+    --muted-foreground: #9fabbc;
+    --accent: #1a2a46;
+    --accent-foreground: #f3f5f6;
+    --destructive: #ee6b6b;
+    --border: oklch(1 0 0 / 12%);
+    --input: oklch(1 0 0 / 16%);
+    --ring: #6f8fbd;
+    --brand: #ffc400;
+    --brand-foreground: #0f1b2d;
+    --success: #3fbf82;
+    --chart-1: #ffc400;
+    --chart-2: #6f8fbd;
+    --chart-3: #f3f5f6;
+    --chart-4: #3fbf82;
+    --chart-5: #8a97a8;
+    --sidebar: #0f1b2d;
+    --sidebar-foreground: #f3f5f6;
+    --sidebar-primary: #ffc400;
+    --sidebar-primary-foreground: #0f1b2d;
+    --sidebar-accent: #1a2a46;
+    --sidebar-accent-foreground: #f3f5f6;
+    --sidebar-border: oklch(1 0 0 / 12%);
+    --sidebar-ring: #6f8fbd;
 }
 
 @layer base {
@@ -126,4 +136,41 @@
   html {
     @apply font-sans;
     }
+  h1, h2, h3 {
+    font-family: var(--font-display), var(--font-body), sans-serif;
+    }
+}
+
+/* Trajet partagé de la page d'accueil : le livreur suit la ligne, seulement si le mouvement est permis */
+.route-rider {
+  transform: translate(96px, 470px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-rider {
+    transform: none;
+    offset-path: path("M96 470 C 150 420, 190 410, 238 366 S 330 300, 386 262 S 470 170, 548 122");
+    offset-rotate: 0deg;
+    animation: route-ride 11s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  @keyframes route-ride {
+    0% { offset-distance: 0%; }
+    92%, 100% { offset-distance: 100%; }
+  }
+}
+
+/* Trajet décoratif de l'accueil court */
+.route-rider-wide {
+  transform: translate(480px, 90px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-rider-wide {
+    transform: none;
+    offset-path: path("M0 200 C 200 200, 260 60, 480 90 S 760 200, 960 120 S 1100 40, 1200 50");
+    offset-rotate: 0deg;
+    animation: route-ride-wide 14s linear infinite;
+  }
+  @keyframes route-ride-wide {
+    0% { offset-distance: 0%; }
+    100% { offset-distance: 100%; }
+  }
 }
