@@ -1,10 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FormError } from "@/components/shared/form-error";
 import { FormField } from "@/components/shared/form-field";
@@ -19,12 +17,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ROLE_HOME, ROUTES } from "@/config/routes";
-import { browserApi } from "@/lib/api/browser";
-import { ApiError, isApiError } from "@/lib/api/errors";
-import type { SessionUser } from "@/lib/auth/types";
 import { registerSchema, type RegisterValues } from "../schemas";
+import { useRegister } from "../queries";
+import { asApiError } from "@/lib/api/errors";
 
-// Le profil « Client » reviendra quand son espace existera
 const ROLE_OPTIONS = [
   {
     value: "MERCHANT",
@@ -45,14 +41,11 @@ const ROLE_OPTIONS = [
 
 export function RegisterForm() {
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const [serverError, setServerError] = useState<ApiError | null>(null);
-  const [redirecting, setRedirecting] = useState(false);
-
+  const signUp = useRegister();
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -64,33 +57,16 @@ export function RegisterForm() {
       confirmPassword: "",
     },
   });
+  const busy = signUp.isPending || signUp.isSuccess;
 
-  async function onSubmit(values: RegisterValues) {
-    setServerError(null);
-    try {
-      // On n'envoie jamais la confirmation du mot de passe : le backend la refuserait
-      const { data } = await browserApi.post<SessionUser>("/auth/register", {
-        firstName: values.firstName,
-        lastName: values.lastName,
-        phone: values.phone,
-        email: values.email || undefined,
-        role: values.role,
-        password: values.password,
-      });
-      queryClient.clear();
-      setRedirecting(true);
-      router.replace(ROLE_HOME[data.role]);
-      router.refresh();
-    } catch (error) {
-      setServerError(
-        isApiError(error)
-          ? error
-          : new ApiError(500, "UNKNOWN_ERROR", "Une erreur inattendue est survenue"),
-      );
-    }
+  function onSubmit(values: RegisterValues) {
+    signUp.mutate(values, {
+      onSuccess: (user) => {
+        router.replace(ROLE_HOME[user.role]);
+        router.refresh();
+      },
+    });
   }
-
-  const busy = isSubmitting || redirecting;
 
   return (
     <Card>
@@ -100,7 +76,7 @@ export function RegisterForm() {
       </CardHeader>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <CardContent className="space-y-4">
-          <FormError error={serverError} />
+          <FormError error={asApiError(signUp.error)} />
 
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Je suis…</legend>

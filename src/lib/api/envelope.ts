@@ -38,6 +38,9 @@ export const isFailure = (value: unknown): value is ApiFailure =>
   isObject(value) && value.success === false && isObject(value.error);
 
 export function toApiError(status: number, body: unknown): ApiError {
+  if (status === 429) {
+    return new ApiError(429, "TOO_MANY_REQUESTS", "Trop de tentatives. Réessayez dans une minute.");
+  }
   if (isFailure(body)) {
     return new ApiError(status, body.error.code, body.error.message, body.error.details ?? []);
   }

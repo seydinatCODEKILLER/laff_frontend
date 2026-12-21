@@ -1,10 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FormError } from "@/components/shared/form-error";
 import { FormField } from "@/components/shared/form-field";
@@ -19,41 +17,28 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ROLE_HOME, ROUTES, safeRedirectPath } from "@/config/routes";
-import { browserApi } from "@/lib/api/browser";
-import { ApiError, isApiError } from "@/lib/api/errors";
-import type { SessionUser } from "@/lib/auth/types";
 import { loginSchema, type LoginValues } from "../schemas";
+import { useLogin } from "../queries";
+import { asApiError } from "@/lib/api/errors";
 
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const [serverError, setServerError] = useState<ApiError | null>(null);
-  const [redirecting, setRedirecting] = useState(false);
+  const login = useLogin();
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { phone: "", password: "" },
-  });
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(loginSchema), defaultValues: { phone: "", password: "" } });
+  const busy = login.isPending || login.isSuccess;
 
-  async function onSubmit(values: LoginValues) {
-    setServerError(null);
-    try {
-      const { data } = await browserApi.post<SessionUser>("/auth/login", values);
-      queryClient.clear();
-      setRedirecting(true);
-      router.replace(safeRedirectPath(next) ?? ROLE_HOME[data.role]);
-      router.refresh();
-    } catch (error) {
-      setServerError(
-        isApiError(error)
-          ? error
-          : new ApiError(500, "UNKNOWN_ERROR", "Une erreur inattendue est survenue"),
-      );
-    }
+  function onSubmit(values: LoginValues) {
+    login.mutate(values, {
+      onSuccess: (user) => {
+        router.replace(safeRedirectPath(next) ?? ROLE_HOME[user.role]);
+        router.refresh();
+      },
+    });
   }
 
   return (
@@ -64,7 +49,7 @@ export function LoginForm({ next }: { next?: string }) {
       </CardHeader>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <CardContent className="space-y-4">
-          <FormError error={serverError} />
+          <FormError error={asApiError(login.error)} />
           <FormField
             label="Téléphone"
             htmlFor="phone"
@@ -99,8 +84,8 @@ export function LoginForm({ next }: { next?: string }) {
           </div>
         </CardContent>
         <CardFooter className="flex-col gap-3">
-          <Button type="submit" className="w-full" disabled={isSubmitting || redirecting}>
-            {isSubmitting || redirecting ? "Connexion…" : "Se connecter"}
+          <Button type="submit" className="w-full" disabled={busy}>
+            {busy ? "Connexion…" : "Se connecter"}
           </Button>
           <p className="text-sm text-muted-foreground">
             Pas encore de compte ?{" "}
