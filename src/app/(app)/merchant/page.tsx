@@ -1,13 +1,6 @@
-import type { Metadata } from "next";
-import { PageHeader } from "@/components/shared/page-header";
-
-export const metadata: Metadata = { title: "Espace commerçant" };
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/config/routes";
 
 export default function MerchantHomePage() {
-  return (
-    <PageHeader
-      title="Espace commerçant"
-      description="Cette page sera complétée avec vos boutiques et vos livraisons."
-    />
-  );
+  redirect(`${ROUTES.merchant}/shops`);
 }
