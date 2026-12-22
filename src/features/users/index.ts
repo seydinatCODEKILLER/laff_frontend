@@ -1,2 +1,2 @@
-export { AvatarUploader } from "./components/avatar-uploader";
+export { AccountHeader } from "./components/account-header";
 export { ProfileForm } from "./components/profile-form";

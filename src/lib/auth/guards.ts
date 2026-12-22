@@ -12,8 +12,11 @@ export async function requireSession(): Promise<SessionUser> {
   if (session) return session;
 
   const store = await cookies();
-  const hasCookies = store.has(SESSION.accessCookie) || store.has(SESSION.refreshCookie);
-  redirect(hasCookies ? "/api/auth/session-expired" : ROUTES.login);
+  if (store.has(SESSION.accessCookie)) redirect("/api/auth/session-expired");
+  if (store.has(SESSION.refreshCookie)) {
+    throw new Error("Le service est momentanément indisponible. Réessayez dans un instant.");
+  }
+  redirect(ROUTES.login);
 }
 
 export async function requireRole(role: Role): Promise<SessionUser> {

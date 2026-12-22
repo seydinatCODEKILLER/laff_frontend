@@ -79,14 +79,14 @@
     --chart-4: #14804a;
     --chart-5: #8a97a8;
     --radius: 0.625rem;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #0f1b2d;
-    --sidebar-primary: #0f1b2d;
-    --sidebar-primary-foreground: #fbfbfa;
-    --sidebar-accent: #eef1f1;
-    --sidebar-accent-foreground: #0f1b2d;
-    --sidebar-border: #dde2e5;
-    --sidebar-ring: #3a5a85;
+    --sidebar: #0f1b2d;
+    --sidebar-foreground: #f3f5f6;
+    --sidebar-primary: #ffc400;
+    --sidebar-primary-foreground: #0f1b2d;
+    --sidebar-accent: #1a2a46;
+    --sidebar-accent-foreground: #f3f5f6;
+    --sidebar-border: rgb(255 255 255 / 12%);
+    --sidebar-ring: #6f8fbd;
 }
 
 .dark {
@@ -172,5 +172,53 @@
   @keyframes route-ride-wide {
     0% { offset-distance: 0%; }
     100% { offset-distance: 100%; }
+  }
+}
+
+/* Fond de l'accueil : le soleil de Dakar au centre d'un réseau de livraison.
+   Sans animation (mouvement réduit) : ondes figées, livreurs masqués. */
+.net-ring { opacity: 0.18; transform-box: fill-box; transform-origin: center; }
+.net-ring-1 { transform: scale(1.5); }
+.net-ring-2 { transform: scale(1.95); }
+.net-ring-3 { transform: scale(2.4); }
+.net-rider { opacity: 0; }
+.net-halo { opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .net-ring { animation: net-ring 6s linear infinite; }
+  .net-ring-1 { animation-delay: 0s; }
+  .net-ring-2 { animation-delay: -2s; }
+  .net-ring-3 { animation-delay: -4s; }
+
+  .net-rider {
+    offset-rotate: 0deg;
+    animation: net-ride 8s ease-in-out infinite;
+  }
+  .net-rider-1 { offset-path: path("M400 400 C 330 300, 220 260, 110 170"); animation-duration: 7s; }
+  .net-rider-2 { offset-path: path("M400 400 C 470 280, 600 200, 690 130"); animation-duration: 9s; animation-delay: -3s; }
+  .net-rider-3 { offset-path: path("M400 400 C 450 520, 560 640, 620 720"); animation-duration: 8s; animation-delay: -5s; }
+  .net-rider-4 { offset-path: path("M400 400 C 330 520, 250 600, 190 690"); animation-duration: 10s; animation-delay: -1.5s; }
+  .net-rider-5 { offset-path: path("M400 400 C 520 380, 640 500, 740 470"); animation-duration: 8.5s; animation-delay: -6s; }
+
+  .net-halo { animation: net-halo 3.2s ease-out infinite; }
+  .net-halo-2 { animation-delay: -0.6s; }
+  .net-halo-3 { animation-delay: -1.2s; }
+  .net-halo-4 { animation-delay: -1.8s; }
+  .net-halo-5 { animation-delay: -2.4s; }
+  .net-halo-6 { animation-delay: -0.3s; }
+
+  @keyframes net-ring {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(2.5); opacity: 0; }
+  }
+@keyframes net-ride {
+    0% { offset-distance: 0%; opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { offset-distance: 100%; opacity: 0; }
+  }
+  @keyframes net-halo {
+    0% { transform: scale(1); opacity: 0.55; }
+    100% { transform: scale(2.6); opacity: 0; }
   }
 }

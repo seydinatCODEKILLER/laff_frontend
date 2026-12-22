@@ -24,23 +24,25 @@ export function UserMenu({ user }: { user: SessionUser }) {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-3">
-        <Avatar>
+    <div className="space-y-3 border-t border-sidebar-border pt-4">
+      <div className="flex items-center gap-3 px-1">
+        <Avatar size="lg">
           {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-          <AvatarFallback>{initials}</AvatarFallback>
+          <AvatarFallback className="bg-brand font-semibold text-brand-foreground">
+            {initials}
+          </AvatarFallback>
         </Avatar>
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">
             {user.firstName} {user.lastName}
           </p>
-          <p className="truncate text-xs text-muted-foreground">{ROLE_LABELS[user.role]}</p>
+          <p className="truncate text-xs text-sidebar-foreground/60">{ROLE_LABELS[user.role]}</p>
         </div>
       </div>
       <Button
-        variant="outline"
-        size="sm"
-        className="w-full"
+        variant="ghost"
+        size="lg"
+        className="w-full justify-start text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
         onClick={onLogout}
         disabled={logout.isPending}
       >

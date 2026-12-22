@@ -11,7 +11,7 @@ import { UserMenu } from "./user-menu";
 
 function SidebarBody({ user, onNavigate }: { user: SessionUser; onNavigate?: () => void }) {
   return (
-    <div className="flex h-full flex-col gap-6 p-4">
+    <div className="flex h-full flex-col gap-6 p-4 text-sidebar-foreground">
       <div className="px-3 pt-1">
         <Brand />
       </div>
@@ -35,15 +35,16 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
         Aller au contenu
       </a>
 
-      <aside className="hidden w-64 shrink-0 border-r bg-card md:sticky md:top-0 md:block md:h-svh">
+      <aside className="hidden w-64 shrink-0 bg-sidebar md:sticky md:top-0 md:block md:h-svh">
         <SidebarBody user={user} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b px-4 py-3 md:hidden">
+        <header className="flex items-center gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground md:hidden">
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon"
+            className="hover:bg-sidebar-accent hover:text-sidebar-foreground"
             aria-label="Ouvrir le menu"
             onClick={() => setOpen(true)}
           >
@@ -58,7 +59,10 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="w-72 p-0">
+        <SheetContent
+          side="left"
+          className="w-72 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground"
+        >
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <SidebarBody user={user} onNavigate={() => setOpen(false)} />
         </SheetContent>
