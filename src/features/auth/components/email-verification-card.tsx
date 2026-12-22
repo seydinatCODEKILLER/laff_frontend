@@ -1,15 +1,16 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Check, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FormError } from "@/components/shared/form-error";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { asApiError } from "@/lib/api/errors";
 import { useCountdown } from "@/hooks/use-countdown";
+import { asApiError } from "@/lib/api/errors";
 import { useSendEmailCode, useVerifyEmail } from "../queries";
 
 interface EmailVerificationCardProps {
@@ -21,6 +22,7 @@ const RESEND_DELAY_S = 60;
 
 export function EmailVerificationCard({ email, verified }: EmailVerificationCardProps) {
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");
   const cooldown = useCountdown(RESEND_DELAY_S);
@@ -54,66 +56,100 @@ export function EmailVerificationCard({ email, verified }: EmailVerificationCard
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-3">
-          <CardTitle>Adresse e-mail</CardTitle>
-          {email && (
-            <Badge variant={verified ? "default" : "secondary"}>
-              {verified ? "Vérifiée" : "Non vérifiée"}
-            </Badge>
-          )}
-        </div>
+        <CardTitle>Adresse e-mail</CardTitle>
         <CardDescription>
           {email
             ? "Une adresse vérifiée permet de réinitialiser votre mot de passe et de recevoir les notifications."
             : "Ajoutez une adresse e-mail dans vos informations pour pouvoir la vérifier."}
         </CardDescription>
       </CardHeader>
-      {email && !verified && (
-        <CardContent className="space-y-4">
-          <p className="text-sm">
-            <span className="text-muted-foreground">Adresse :</span>{" "}
-            <span className="font-medium">{email}</span>
-          </p>
-          <FormError error={error} />
 
-          {codeSent && (
-            <form
-              className="flex flex-wrap items-center gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                verifyCode();
-              }}
-            >
-              <Input
-                aria-label="Code à 6 chiffres"
-                placeholder="123456"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-                className="w-36"
-              />
-              <Button type="submit" disabled={code.length !== 6 || verify.isPending}>
-                {verify.isPending ? "Vérification…" : "Vérifier"}
+      {email && (
+        <CardContent className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-secondary/70 px-4 py-3">
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background">
+                <Mail className="size-4" aria-hidden="true" />
+              </span>
+              <span className="truncate font-medium">{email}</span>
+            </span>
+            {verified ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
+                <Check className="size-3.5" aria-hidden="true" />
+                Vérifiée
+              </span>
+            ) : (
+              <span className="inline-flex items-center rounded-full bg-brand/30 px-2.5 py-1 text-xs font-medium">
+                Non vérifiée
+              </span>
+            )}
+          </div>
+
+          {!verified && (
+            <>
+              <FormError error={error} />
+
+              <AnimatePresence initial={false}>
+                {codeSent && (
+                  <motion.form
+                    key="code"
+                    initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.2 }}
+                    className="overflow-hidden"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      verifyCode();
+                    }}
+                  >
+                    <label htmlFor="email-code" className="text-sm font-medium">
+                      Code à 6 chiffres
+                    </label>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Saisissez le code reçu à cette adresse.
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-3 pb-1">
+                      <Input
+                        id="email-code"
+                        placeholder="······"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        autoFocus
+                        maxLength={6}
+                        value={code}
+                        onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                        className="h-12 w-full max-w-52 pl-[0.35em] text-center font-heading text-2xl font-bold tracking-[0.35em] placeholder:tracking-[0.35em] md:text-2xl"
+                      />
+                      <Button
+                        type="submit"
+                        size="xl"
+                        disabled={code.length !== 6 || verify.isPending}
+                      >
+                        {verify.isPending ? "Vérification…" : "Vérifier"}
+                      </Button>
+                    </div>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+
+              <Button
+                type="button"
+                variant={codeSent ? "ghost" : "default"}
+                size={codeSent ? "default" : "lg"}
+                disabled={send.isPending || cooldown.isActive}
+                onClick={sendCode}
+              >
+                {send.isPending
+                  ? "Envoi…"
+                  : cooldown.isActive
+                    ? `Renvoyer le code (${cooldown.remaining} s)`
+                    : codeSent
+                      ? "Renvoyer le code"
+                      : "Envoyer un code de vérification"}
               </Button>
-            </form>
+            </>
           )}
-
-          <Button
-            type="button"
-            variant={codeSent ? "ghost" : "default"}
-            disabled={code.length !== 6 || verify.isPending}
-            onClick={sendCode}
-          >
-            {send.isPending
-              ? "Envoi…"
-              : cooldown.isActive
-                ? `Renvoyer (${cooldown.remaining}s)`
-                : codeSent
-                  ? "Renvoyer le code"
-                  : "Envoyer un code de vérification"}
-          </Button>
         </CardContent>
       )}
     </Card>

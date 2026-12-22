@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ForgotPasswordForm } from "./forgot-password-form";
@@ -12,18 +13,41 @@ export function PasswordRecovery({
 }) {
   const [step, setStep] = useState(initialStep);
   const [email, setEmail] = useState("");
+  const reduceMotion = useReducedMotion();
+  const offset = reduceMotion ? 0 : 28;
+  const dir = step === "reset" ? 1 : -1;
 
-  if (step === "request") {
-    return (
-      <ForgotPasswordForm
-        onSent={(value) => {
-          setEmail(value);
-          setStep("reset");
-          toast.success("Si ce compte existe, un code vient d'être envoyé.");
+  return (
+    <AnimatePresence mode="wait" initial={false} custom={dir}>
+      <motion.div
+        key={step}
+        custom={dir}
+        variants={{
+          enter: (d: number) => ({ x: d * offset, opacity: 0 }),
+          center: { x: 0, opacity: 1 },
+          exit: (d: number) => ({ x: -d * offset, opacity: 0 }),
         }}
-        onHaveCode={() => setStep("reset")}
-      />
-    );
-  }
-  return <ResetPasswordForm defaultEmail={email} onBack={() => setStep("request")} />;
+        initial="enter"
+        animate="center"
+        exit="exit"
+        transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+      >
+        {step === "request" ? (
+          <ForgotPasswordForm
+            onSent={(value) => {
+              setEmail(value);
+              setStep("reset");
+              toast.success("Si ce compte existe, un code vient d'être envoyé.");
+            }}
+            onHaveCode={() => {
+              setEmail("");
+              setStep("reset");
+            }}
+          />
+        ) : (
+          <ResetPasswordForm defaultEmail={email} onBack={() => setStep("request")} />
+        )}
+      </motion.div>
+    </AnimatePresence>
+  );
 }
