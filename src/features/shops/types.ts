@@ -11,6 +11,11 @@ export interface Shop {
   updatedAt: string;
 }
 
+/** Boutique enrichie du nombre de points de collecte (page « Mes boutiques »). */
+export interface ShopWithPoints extends Shop {
+  pickupPointCount: number;
+}
+
 export interface PickupPoint {
   id: string;
   label: string;

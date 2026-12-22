@@ -3,10 +3,10 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { IMAGE_TYPES, validateImage } from "@/lib/images";
 
 interface ImageUploaderProps {
+  /** Nom du champ, lu par les lecteurs d'écran */
   title: string;
   description: string;
   imageUrl: string | null;
@@ -15,6 +15,8 @@ interface ImageUploaderProps {
   pending?: boolean;
   disabled?: boolean;
   error?: string | null;
+  addLabel?: string;
+  changeLabel?: string;
   onSelect: (file: File) => void;
 }
 
@@ -27,6 +29,8 @@ export function ImageUploader({
   pending,
   disabled,
   error,
+  addLabel = "Ajouter une image",
+  changeLabel = "Changer l'image",
   onSelect,
 }: ImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -44,40 +48,35 @@ export function ImageUploader({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-wrap items-center gap-4">
-        <Avatar className="size-20">
-          {imageUrl && <AvatarImage src={imageUrl} alt={alt} />}
-          <AvatarFallback className="text-xl">{fallback}</AvatarFallback>
-        </Avatar>
-        <div className="space-y-2">
-          <input
-            ref={inputRef}
-            type="file"
-            accept={IMAGE_TYPES.join(",")}
-            className="sr-only"
-            tabIndex={-1}
-            onChange={onChange}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pending || disabled}
-            onClick={() => inputRef.current?.click()}
-          >
-            {pending ? "Envoi…" : imageUrl ? "Changer l'image" : "Ajouter une image"}
-          </Button>
-          {message && (
-            <p role="alert" className="text-xs text-destructive">
-              {message}
-            </p>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+    <div role="group" aria-label={title} className="flex flex-wrap items-center gap-5">
+      <Avatar className="size-20 ring-1 ring-foreground/10">
+        {imageUrl && <AvatarImage src={imageUrl} alt={alt} />}
+        <AvatarFallback className="bg-brand/15 text-xl font-semibold">{fallback}</AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 space-y-2">
+        <input
+          ref={inputRef}
+          type="file"
+          accept={IMAGE_TYPES.join(",")}
+          className="sr-only"
+          tabIndex={-1}
+          onChange={onChange}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending || disabled}
+          onClick={() => inputRef.current?.click()}
+        >
+          {pending ? "Envoi…" : imageUrl ? changeLabel : addLabel}
+        </Button>
+        <p className="text-xs text-muted-foreground">{description}</p>
+        {message && (
+          <p role="alert" className="text-xs text-destructive">
+            {message}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }

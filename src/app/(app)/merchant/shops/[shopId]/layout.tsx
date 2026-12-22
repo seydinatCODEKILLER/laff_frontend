@@ -1,9 +1,5 @@
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
-import { PageHeader } from "@/components/shared/page-header";
-import { VerificationBadge } from "@/components/shared/verification-badge";
 import { ROUTES } from "@/config/routes";
-import { ShopNav, ShopStatusNotice, getShop } from "@/features/shops";
+import { ShopHeader, ShopNav, ShopReadiness, getShop } from "@/features/shops";
 
 export default async function ShopLayout({
   children,
@@ -14,20 +10,27 @@ export default async function ShopLayout({
 }) {
   const { shopId } = await params;
   const shop = await getShop(shopId);
+  const base = `${ROUTES.merchant}/shops/${shopId}`;
+
+  const pickupPointCount =
+    "pickupPointCount" in shop && typeof shop.pickupPointCount === "number"
+      ? shop.pickupPointCount
+      : undefined;
 
   return (
-    <>
-      <Link
-        href={`${ROUTES.merchant}/shops`}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        Mes boutiques
-      </Link>
-      <PageHeader title={shop.name} actions={<VerificationBadge status={shop.status} />} />
-      <ShopStatusNotice status={shop.status} />
+    <div className="mx-auto max-w-6xl space-y-6">
+      <ShopHeader shop={shop} />
       <ShopNav shopId={shopId} />
-      {children}
-    </>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="order-2 min-w-0 lg:order-1">{children}</div>
+        <ShopReadiness
+          className="order-1 lg:sticky lg:top-8 lg:order-2"
+          status={shop.status}
+          pickupPointCount={pickupPointCount}
+          links={{ pickupPoint: `${base}/pickup-points` }}
+        />
+      </div>
+    </div>
   );
 }

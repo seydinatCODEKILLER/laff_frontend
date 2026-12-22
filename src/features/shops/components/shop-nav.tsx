@@ -1,5 +1,6 @@
 "use client";
 
+import { Info, MapPin } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ROUTES } from "@/config/routes";
@@ -9,13 +10,13 @@ export function ShopNav({ shopId }: { shopId: string }) {
   const pathname = usePathname();
   const base = `${ROUTES.merchant}/shops/${shopId}`;
   const items = [
-    { label: "Informations", href: base, exact: true },
-    { label: "Points de collecte", href: `${base}/pickup-points`, exact: false },
+    { label: "Informations", href: base, exact: true, icon: Info },
+    { label: "Points de collecte", href: `${base}/pickup-points`, exact: false, icon: MapPin },
   ];
 
   return (
-    <nav aria-label="Sections de la boutique" className="mb-6 flex gap-1 overflow-x-auto border-b">
-      {items.map(({ label, href, exact }) => {
+    <nav aria-label="Sections de la boutique" className="mb-8 flex gap-1 overflow-x-auto border-b">
+      {items.map(({ label, href, exact, icon: Icon }) => {
         const active = exact
           ? pathname === href
           : pathname === href || pathname.startsWith(`${href}/`);
@@ -25,12 +26,13 @@ export function ShopNav({ shopId }: { shopId: string }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+              "-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors",
               active
-                ? "border-primary text-foreground"
+                ? "border-brand text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
+            <Icon className="size-4" aria-hidden />
             {label}
           </Link>
         );

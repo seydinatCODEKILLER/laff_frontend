@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { isApiError } from "@/lib/api/errors";
 import { api } from "@/lib/api/server";
-import type { PickupPoint, Shop } from "./types";
+import type { PickupPoint, Shop, ShopWithPoints } from "./types";
 
 async function orNotFound<T>(request: Promise<{ data: T }>): Promise<T> {
   try {
@@ -14,7 +14,18 @@ async function orNotFound<T>(request: Promise<{ data: T }>): Promise<T> {
   }
 }
 
-export const getShops = cache(async () => (await api.get<Shop[]>("/shops")).data);
+export const getShops = cache(async (): Promise<ShopWithPoints[]> => {
+  const shops = (await api.get<Shop[]>("/shops")).data;
+  const counts = await Promise.all(
+    shops.map((shop) =>
+      api
+        .get<PickupPoint[]>(`/shops/${shop.id}/pickup-points`)
+        .then((points) => points.data.length)
+        .catch(() => 0),
+    ),
+  );
+  return shops.map((shop, index) => ({ ...shop, pickupPointCount: counts[index] ?? 0 }));
+});
 
 export const getShop = cache((shopId: string) => orNotFound(api.get<Shop>(`/shops/${shopId}`)));
 

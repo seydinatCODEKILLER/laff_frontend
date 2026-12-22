@@ -1,13 +1,13 @@
-/* eslint-disable react/no-unescaped-entities */
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { LocateFixed } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FormError } from "@/components/shared/form-error";
 import { FormField } from "@/components/shared/form-field";
-import { NativeSelect } from "@/components/shared/native-select";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,6 +18,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { Zone } from "@/features/pricing/types";
 import { asApiError } from "@/lib/api/errors";
 import { diffPickupPoint } from "../diff";
@@ -32,13 +39,23 @@ interface PickupPointDialogProps {
   onClose: () => void;
 }
 
+const GEOLOCATION_ERRORS: Record<number, string> = {
+  1: "Position refusée. Autorisez la localisation dans votre navigateur ou saisissez les coordonnées.",
+  2: "Position introuvable. Réessayez ou saisissez les coordonnées.",
+  3: "La localisation a pris trop de temps. Réessayez.",
+};
+
 export function PickupPointDialog({ shopId, point, zones, onClose }: PickupPointDialogProps) {
   const router = useRouter();
   const create = useCreatePickupPoint();
   const update = useUpdatePickupPoint();
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const {
     register,
+    control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(pickupPointSchema),
@@ -46,14 +63,39 @@ export function PickupPointDialog({ shopId, point, zones, onClose }: PickupPoint
       label: point?.label ?? "",
       address: point?.address ?? "",
       zoneId: point?.zoneId ?? "",
+      latitude: point?.latitude != null ? String(point.latitude) : "",
+      longitude: point?.longitude != null ? String(point.longitude) : "",
     },
   });
   const pending = create.isPending || update.isPending;
+  const zoneItems = zones.map((zone) => ({ value: zone.id, label: zone.name }));
 
   function done(message: string) {
     toast.success(message);
     onClose();
     router.refresh();
+  }
+
+  function locate() {
+    if (!navigator.geolocation) {
+      setLocationError("La localisation n'est pas disponible sur cet appareil.");
+      return;
+    }
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const options = { shouldValidate: true, shouldDirty: true } as const;
+        setValue("latitude", coords.latitude.toFixed(6), options);
+        setValue("longitude", coords.longitude.toFixed(6), options);
+        setLocating(false);
+      },
+      (error) => {
+        setLocationError(GEOLOCATION_ERRORS[error.code] ?? "Localisation impossible.");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10_000 },
+    );
   }
 
   function onSubmit(values: PickupPointValues) {
@@ -74,16 +116,17 @@ export function PickupPointDialog({ shopId, point, zones, onClose }: PickupPoint
 
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto p-6 sm:max-w-md">
+        <DialogHeader className="gap-1">
+          <DialogTitle className="text-lg font-semibold">
             {point ? "Modifier le point de collecte" : "Nouveau point de collecte"}
           </DialogTitle>
           <DialogDescription>
-            C'est l'endroit où le livreur récupère les colis. Sa zone détermine le prix de la
-            livraison.
+            C&apos;est l&apos;endroit où le livreur récupère les colis. Sa zone détermine le prix de
+            la livraison.
           </DialogDescription>
         </DialogHeader>
+
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <FormError error={asApiError(create.error ?? update.error)} />
           <FormField
@@ -92,31 +135,102 @@ export function PickupPointDialog({ shopId, point, zones, onClose }: PickupPoint
             error={errors.label?.message}
             hint="Exemple : Dépôt principal"
           >
-            <Input id="label" aria-invalid={!!errors.label} {...register("label")} />
+            <Input
+              id="label"
+              className="h-10 px-3"
+              aria-invalid={!!errors.label}
+              {...register("label")}
+            />
           </FormField>
           <FormField label="Adresse" htmlFor="address" error={errors.address?.message}>
             <Input
               id="address"
               autoComplete="street-address"
+              className="h-10 px-3"
               aria-invalid={!!errors.address}
               {...register("address")}
             />
           </FormField>
           <FormField label="Zone" htmlFor="zoneId" error={errors.zoneId?.message}>
-            <NativeSelect id="zoneId" aria-invalid={!!errors.zoneId} {...register("zoneId")}>
-              <option value="">Choisir une zone</option>
-              {zones.map((zone) => (
-                <option key={zone.id} value={zone.id}>
-                  {zone.name}
-                </option>
-              ))}
-            </NativeSelect>
+            <Controller
+              control={control}
+              name="zoneId"
+              render={({ field }) => (
+                <Select
+                  items={zoneItems}
+                  value={field.value || null}
+                  onValueChange={(value) => field.onChange(value ?? "")}
+                  name={field.name}
+                >
+                  <SelectTrigger id="zoneId" aria-invalid={!!errors.zoneId} onBlur={field.onBlur}>
+                    <SelectValue placeholder="Choisir une zone" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {zoneItems.map((zone) => (
+                      <SelectItem key={zone.value} value={zone.value}>
+                        {zone.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </FormField>
-          <DialogFooter>
+
+          <fieldset className="space-y-3 rounded-xl border bg-muted/30 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <legend className="sr-only">Position GPS</legend>
+              <div>
+                <p className="text-sm font-medium">Position GPS</p>
+                <p className="text-xs text-muted-foreground">
+                  Le livreur s&apos;en sert pour naviguer jusqu&apos;au point.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={locate}
+                disabled={locating}
+              >
+                <LocateFixed aria-hidden />
+                {locating ? "Localisation…" : "Utiliser ma position"}
+              </Button>
+            </div>
+            {locationError && (
+              <p role="alert" className="text-xs text-destructive">
+                {locationError}
+              </p>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Latitude" htmlFor="latitude" error={errors.latitude?.message}>
+                <Input
+                  id="latitude"
+                  inputMode="decimal"
+                  placeholder="14.7167"
+                  className="h-10 px-3"
+                  aria-invalid={!!errors.latitude}
+                  {...register("latitude")}
+                />
+              </FormField>
+              <FormField label="Longitude" htmlFor="longitude" error={errors.longitude?.message}>
+                <Input
+                  id="longitude"
+                  inputMode="decimal"
+                  placeholder="-17.4677"
+                  className="h-10 px-3"
+                  aria-invalid={!!errors.longitude}
+                  {...register("longitude")}
+                />
+              </FormField>
+            </div>
+          </fieldset>
+
+          <DialogFooter className="-mx-6 mt-2 -mb-6 px-6 py-4">
             <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
               Annuler
             </Button>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" variant="brand" disabled={pending}>
               {pending ? "Enregistrement…" : "Enregistrer"}
             </Button>
           </DialogFooter>

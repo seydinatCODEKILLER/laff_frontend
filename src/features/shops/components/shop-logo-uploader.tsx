@@ -17,6 +17,8 @@ export function ShopLogoUploader({ shop, canEdit }: { shop: Shop; canEdit: boole
       description={
         canEdit ? "JPEG, PNG ou WebP, 5 Mo maximum." : "Seul le propriétaire peut modifier le logo."
       }
+      addLabel="Ajouter un logo"
+      changeLabel="Changer le logo"
       imageUrl={shop.logoUrl}
       alt={`Logo de ${shop.name}`}
       fallback={shop.name.slice(0, 2).toUpperCase()}

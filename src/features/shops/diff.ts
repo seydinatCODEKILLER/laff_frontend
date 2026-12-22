@@ -12,12 +12,14 @@ export function diffShop(shop: Pick<Shop, "name" | "phone">, values: ShopValues)
 }
 
 export function diffPickupPoint(
-  point: Pick<PickupPoint, "label" | "address" | "zoneId">,
+  point: Pick<PickupPoint, "label" | "address" | "zoneId" | "latitude" | "longitude">,
   values: PickupPointValues,
 ): PickupPointChanges {
   const changes: PickupPointChanges = {};
   if (values.label !== point.label) changes.label = values.label;
   if (values.address !== point.address) changes.address = values.address;
   if (values.zoneId !== point.zoneId) changes.zoneId = values.zoneId;
+  if (values.latitude !== point.latitude) changes.latitude = values.latitude;
+  if (values.longitude !== point.longitude) changes.longitude = values.longitude;
   return changes;
 }
