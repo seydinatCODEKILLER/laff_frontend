@@ -13,14 +13,19 @@ interface Step {
 
 interface ShopReadinessProps {
   status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
-  /** Si le nombre de points de collecte n'est pas connu, l'étape correspondante est masquée */
   pickupPointCount?: number;
-  /** Liens facultatifs vers la page qui permet de terminer chaque étape */
-  links?: { pickupPoint?: string; validation?: string };
+  /** Connu seulement du propriétaire : l'étape est masquée sinon */
+  documentCount?: number;
+  links?: { pickupPoint?: string; documents?: string; validation?: string };
   className?: string;
 }
 
-function buildSteps({ status, pickupPointCount, links }: ShopReadinessProps): Step[] {
+function buildSteps({
+  status,
+  pickupPointCount,
+  documentCount,
+  links,
+}: ShopReadinessProps): Step[] {
   const steps: Step[] = [
     { title: "Boutique créée", detail: "Nom et téléphone enregistrés.", state: "done" },
   ];
@@ -34,6 +39,18 @@ function buildSteps({ status, pickupPointCount, links }: ShopReadinessProps): St
         : "Indiquez où le livreur récupère les colis.",
       state: done ? "done" : "todo",
       href: done ? undefined : links?.pickupPoint,
+    });
+  }
+
+  if (documentCount !== undefined) {
+    const done = documentCount > 0;
+    steps.push({
+      title: "Documents",
+      detail: done
+        ? `${documentCount} document${documentCount > 1 ? "s" : ""} envoyé${documentCount > 1 ? "s" : ""}.`
+        : "Envoyez une pièce d'identité ou un registre de commerce.",
+      state: done ? "done" : "todo",
+      href: done ? undefined : links?.documents,
     });
   }
 

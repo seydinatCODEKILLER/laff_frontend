@@ -1,6 +1,6 @@
 "use client";
 
-import { Info, MapPin } from "lucide-react";
+import { FileCheck, Info, MapPin } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ROUTES } from "@/config/routes";
@@ -12,10 +12,11 @@ export function ShopNav({ shopId }: { shopId: string }) {
   const items = [
     { label: "Informations", href: base, exact: true, icon: Info },
     { label: "Points de collecte", href: `${base}/pickup-points`, exact: false, icon: MapPin },
+    { label: "Documents", href: `${base}/documents`, exact: false, icon: FileCheck },
   ];
 
   return (
-    <nav aria-label="Sections de la boutique" className="mb-8 flex gap-1 overflow-x-auto border-b">
+    <nav aria-label="Sections de la boutique" className="flex gap-1 overflow-x-auto border-b">
       {items.map(({ label, href, exact, icon: Icon }) => {
         const active = exact
           ? pathname === href

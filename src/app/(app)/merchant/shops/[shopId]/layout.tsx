@@ -1,5 +1,7 @@
 import { ROUTES } from "@/config/routes";
-import { ShopHeader, ShopNav, ShopReadiness, getShop } from "@/features/shops";
+import { ShopHeader, ShopNav, ShopReadiness, getPickupPoints, getShop } from "@/features/shops";
+import { getVerificationDocuments } from "@/features/verification/server";
+import { requireSession } from "@/lib/auth/guards";
 
 export default async function ShopLayout({
   children,
@@ -9,13 +11,15 @@ export default async function ShopLayout({
   params: Promise<{ shopId: string }>;
 }) {
   const { shopId } = await params;
-  const shop = await getShop(shopId);
+  const [shop, points, user] = await Promise.all([
+    getShop(shopId),
+    getPickupPoints(shopId),
+    requireSession(),
+  ]);
   const base = `${ROUTES.merchant}/shops/${shopId}`;
 
-  const pickupPointCount =
-    "pickupPointCount" in shop && typeof shop.pickupPointCount === "number"
-      ? shop.pickupPointCount
-      : undefined;
+  const documents =
+    shop.ownerId === user.id ? await getVerificationDocuments("SHOP", shopId) : undefined;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -27,8 +31,13 @@ export default async function ShopLayout({
         <ShopReadiness
           className="order-1 lg:sticky lg:top-8 lg:order-2"
           status={shop.status}
-          pickupPointCount={pickupPointCount}
-          links={{ pickupPoint: `${base}/pickup-points` }}
+          pickupPointCount={points.length}
+          documentCount={documents?.length}
+          links={{
+            pickupPoint: `${base}/pickup-points`,
+            documents: `${base}/documents`,
+            validation: `${base}/documents`,
+          }}
         />
       </div>
     </div>

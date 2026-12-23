@@ -9,3 +9,4 @@ export { ShopStatusNotice } from "./components/shop-status-notice";
 export { getPickupPoints, getShop, getShops } from "./server";
 export { ShopReadiness } from "./components/shop-readiness";
 export { ShopLogoUploader } from "./components/shop-logo-uploader";
+export { ShopPanel } from "./components/shop-panel";
