@@ -5,15 +5,17 @@ import { buildQuery, type Query } from "./query";
 interface BrowserOptions {
   query?: Query;
   signal?: AbortSignal;
+  headers?: HeadersInit;
 }
 
 async function request<T, M>(
   method: string,
   path: string,
   body: unknown,
-  { query, signal }: BrowserOptions,
+  { query, signal, headers: extraHeaders }: BrowserOptions,
 ): Promise<ApiResult<T, M>> {
-  const headers = new Headers({ Accept: "application/json" });
+  const headers = new Headers(extraHeaders);
+  headers.set("Accept", "application/json");
   let payload: BodyInit | undefined;
   if (body instanceof FormData) {
     payload = body;

@@ -27,6 +27,7 @@ export const NAVIGATION: Record<Role, NavItem[]> = {
   CLIENT: [{ label: "Mon profil", href: ROUTES.account, icon: UserRound }],
   MERCHANT: [
     { label: "Tableau de bord", href: ROUTES.merchant, icon: Gauge },
+    { label: "Livraisons", href: `${ROUTES.merchant}/deliveries`, icon: Package },
     { label: "Mes boutiques", href: `${ROUTES.merchant}/shops`, icon: Store },
   ],
   COURIER: [
@@ -36,9 +37,7 @@ export const NAVIGATION: Record<Role, NavItem[]> = {
     { label: "Historique", href: `${ROUTES.courier}/history`, icon: History },
     { label: "Revenus", href: `${ROUTES.courier}/earnings`, icon: Wallet },
   ],
-  DELIVERY_COMPANY: [
-    { label: "Mes entreprises", href: ROUTES.company, icon: Building2 },
-  ],
+  DELIVERY_COMPANY: [{ label: "Mes entreprises", href: ROUTES.company, icon: Building2 }],
   ADMIN: [
     { label: "Vue d'ensemble", href: ROUTES.admin, icon: Gauge },
     {
