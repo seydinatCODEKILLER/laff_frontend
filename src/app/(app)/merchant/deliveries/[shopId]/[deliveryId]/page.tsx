@@ -9,6 +9,7 @@ import {
   TrackingLink,
   deliveryPaths,
   formatPrice,
+  DeliveryProgress,
 } from "@/features/deliveries";
 import { formatDateTime } from "@/features/deliveries/labels";
 import { getDelivery } from "@/features/deliveries/server";
@@ -52,11 +53,15 @@ export default async function DeliveryPage({
         </div>
       </header>
 
+      <div className="mb-6">
+        <DeliveryProgress delivery={delivery} />
+      </div>
+
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
           <DeliveryDetails delivery={delivery} zoneNames={zoneNames} />
           <section className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
-            <h2 className="mb-5 font-medium">Suivi</h2>
+            <h2 className="mb-5 font-medium">Historique</h2>
             <DeliveryTimeline history={delivery.history} />
           </section>
         </div>

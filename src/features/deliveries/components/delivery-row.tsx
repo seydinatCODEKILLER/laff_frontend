@@ -2,8 +2,21 @@ import { ArrowRight, Clock, Zap } from "lucide-react";
 import Link from "next/link";
 import { formatDateTime, formatDay, formatPrice, SLOT_LABELS } from "../labels";
 import { deliveryPaths } from "../paths";
-import type { Delivery } from "../types";
+import type { Delivery, DeliveryStatus } from "../types";
 import { DeliveryStatusBadge } from "./delivery-status-badge";
+import { cn } from "cn";
+
+const RAIL: Record<DeliveryStatus, string> = {
+  NEW: "bg-foreground/25",
+  PENDING_CONFIRMATION: "bg-foreground/25",
+  CONFIRMED: "bg-brand",
+  ASSIGNED: "bg-brand",
+  PICKED_UP: "bg-brand",
+  IN_TRANSIT: "bg-brand",
+  DELIVERED: "bg-success",
+  CANCELLED: "bg-muted-foreground/30",
+  INCIDENT: "bg-destructive",
+};
 
 export function DeliveryRow({
   delivery,
@@ -19,8 +32,9 @@ export function DeliveryRow({
   return (
     <Link
       href={deliveryPaths.detail(delivery.shopId, delivery.id)}
-      className="group flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 transition-all outline-none hover:-translate-y-0.5 hover:shadow-md hover:ring-brand focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:gap-5 sm:p-5"
+      className="group flex flex-col gap-3 rounded-2xl bg-card relative overflow-hidden p-4 ring-1 ring-foreground/10 transition-all outline-none hover:-translate-y-0.5 hover:shadow-md hover:ring-brand focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:gap-5 sm:p-5"
     >
+      <span aria-hidden="true" className={cn("absolute inset-y-0 left-0 w-1", RAIL[delivery.status])} />
       <div className="min-w-0 flex-1 space-y-1.5">
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="font-mono font-medium text-foreground">{delivery.reference}</span>

@@ -7,6 +7,7 @@ export { DeliveryStatusBadge } from "./components/delivery-status-badge";
 export { DeliveryTimeline } from "./components/delivery-timeline";
 export { ShopSwitcher } from "./components/shop-switcher";
 export { StatusTabs } from "./components/status-tabs";
+export { DeliveryProgress } from "./components/delivery-progress";
 export { TrackingLink } from "./components/tracking-link";
 export { deliveryPaths } from "./paths";
 export { FILTER_STATUSES, formatPrice, STATUS_LABELS } from "./labels";
