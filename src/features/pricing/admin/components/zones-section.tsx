@@ -1,8 +1,9 @@
+// src/features/pricing/admin/components/zones-section.tsx
 "use client";
 
 import { MapPin, MapPinned, Pencil, Plus, Power } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -18,7 +19,18 @@ export function ZonesSection({ zones }: { zones: AdminZone[] }) {
   const update = useUpdateZone();
   const [dialog, setDialog] = useState<{ zone: AdminZone | null } | null>(null);
   const [toDisable, setToDisable] = useState<AdminZone | null>(null);
-  const active = zones.filter((zone) => zone.isActive).length;
+
+  const sorted = useMemo(
+    () =>
+      [...zones].sort((a, b) => {
+        if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+        return a.name.localeCompare(b.name, "fr");
+      }),
+    [zones],
+  );
+
+  const active = zones.filter((z) => z.isActive).length;
+  const inactive = zones.length - active;
 
   function setActive(zone: AdminZone, isActive: boolean) {
     update.mutate(
@@ -42,20 +54,35 @@ export function ZonesSection({ zones }: { zones: AdminZone[] }) {
   );
 
   return (
-    <section className="rounded-2xl bg-card p-6 ring-1 ring-foreground/10 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-heading text-xl font-bold tracking-tight">Zones</h2>
+    <section className="rounded-2xl bg-card ring-1 ring-foreground/10">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-foreground/5 p-6 sm:p-8">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-heading text-xl font-bold tracking-tight">Zones</h2>
+            {zones.length > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium">
+                {active} active{active > 1 ? "s" : ""}
+                {inactive > 0 && (
+                  <>
+                    <span className="text-muted-foreground/50">·</span>
+                    <span className="text-muted-foreground">
+                      {inactive} désactivée{inactive > 1 ? "s" : ""}
+                    </span>
+                  </>
+                )}
+              </span>
+            )}
+          </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {zones.length === 0
               ? "Les zones définissent où LAFF livre."
-              : `${active} active${active > 1 ? "s" : ""} sur ${zones.length}.`}
+              : "Cliquez sur une zone pour la renommer ou la désactiver."}
           </p>
         </div>
         {zones.length > 0 && addButton}
-      </div>
+      </header>
 
-      <div className="mt-6">
+      <div className="p-6 sm:p-8">
         {zones.length === 0 ? (
           <EmptyState
             icon={MapPinned}
@@ -65,28 +92,46 @@ export function ZonesSection({ zones }: { zones: AdminZone[] }) {
           />
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {zones.map((zone) => (
+            {sorted.map((zone) => (
               <li
                 key={zone.id}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl border p-3",
-                  !zone.isActive && "bg-muted/40",
+                  "group relative flex items-center gap-3 rounded-xl border bg-card p-3 transition-all",
+                  zone.isActive
+                    ? "border-foreground/10 hover:border-foreground/20 hover:shadow-sm"
+                    : "border-transparent bg-muted/40 hover:bg-muted/60",
                 )}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-lg",
-                    zone.isActive ? "bg-brand/15" : "bg-muted text-muted-foreground",
+                    "flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors",
+                    zone.isActive ? "bg-brand/15 text-brand" : "bg-muted text-muted-foreground",
                   )}
                 >
                   <MapPin className="size-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{zone.name}</p>
-                  {!zone.isActive && <p className="text-xs text-muted-foreground">Désactivée</p>}
+                  <p
+                    className={cn(
+                      "mt-0.5 inline-flex items-center gap-1.5 text-xs",
+                      zone.isActive
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-muted-foreground",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "size-1.5 rounded-full",
+                        zone.isActive ? "bg-emerald-500" : "bg-muted-foreground/50",
+                      )}
+                    />
+                    {zone.isActive ? "Active" : "Désactivée"}
+                  </p>
                 </div>
-                <div className="flex shrink-0 gap-0.5">
+                <div className="flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                   <Button
                     variant="ghost"
                     size="icon"
