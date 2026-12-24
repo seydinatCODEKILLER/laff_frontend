@@ -41,3 +41,13 @@ export function formatDocumentDate(iso: string): string {
     year: "numeric",
   }).format(new Date(iso));
 }
+
+const DATE_TIME = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Africa/Dakar",
+});
+export const formatDocumentDateTime = (iso: string) => DATE_TIME.format(new Date(iso));
