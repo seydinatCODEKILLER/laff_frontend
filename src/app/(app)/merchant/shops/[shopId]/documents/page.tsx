@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getShop } from "@/features/shops";
 import { ShopPanel } from "@/features/shops/components/shop-panel";
 import { DocumentsPanel } from "@/features/verification";
-import { getVerificationDocuments } from "@/features/verification/server";
+import { getLatestReview, getVerificationDocuments } from "@/features/verification/server";
 import { requireSession } from "@/lib/auth/guards";
 
 export const metadata: Metadata = { title: "Documents de la boutique" };
@@ -15,7 +15,11 @@ export default async function ShopDocumentsPage({
   const { shopId } = await params;
   const [shop, user] = await Promise.all([getShop(shopId), requireSession()]);
   const isOwner = shop.ownerId === user.id;
-  const documents = isOwner ? await getVerificationDocuments("SHOP", shopId) : [];
+  const blocked = shop.status === "REJECTED" || shop.status === "SUSPENDED";
+  const [documents, review] = await Promise.all([
+    isOwner ? getVerificationDocuments("SHOP", shopId) : [],
+    isOwner && blocked ? getLatestReview("SHOP", shopId) : null,
+  ]);
 
   return (
     <ShopPanel
@@ -27,6 +31,7 @@ export default async function ShopDocumentsPage({
         targetId={shopId}
         status={shop.status}
         documents={documents}
+        review={review}
         canEdit={isOwner}
       />
     </ShopPanel>

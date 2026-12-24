@@ -1,6 +1,6 @@
 import { ROUTES } from "@/config/routes";
 import { ShopHeader, ShopNav, ShopReadiness, getPickupPoints, getShop } from "@/features/shops";
-import { getVerificationDocuments } from "@/features/verification/server";
+import { getLatestReview, getVerificationDocuments } from "@/features/verification/server";
 import { requireSession } from "@/lib/auth/guards";
 
 export default async function ShopLayout({
@@ -18,8 +18,12 @@ export default async function ShopLayout({
   ]);
   const base = `${ROUTES.merchant}/shops/${shopId}`;
 
-  const documents =
-    shop.ownerId === user.id ? await getVerificationDocuments("SHOP", shopId) : undefined;
+  const isOwner = shop.ownerId === user.id;
+  const blocked = shop.status === "REJECTED" || shop.status === "SUSPENDED";
+  const [documents, review] = await Promise.all([
+    isOwner ? getVerificationDocuments("SHOP", shopId) : undefined,
+    isOwner && blocked ? getLatestReview("SHOP", shopId) : null,
+  ]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -33,6 +37,7 @@ export default async function ShopLayout({
           status={shop.status}
           pickupPointCount={points.length}
           documentCount={documents?.length}
+          reviewReason={review?.reason}
           links={{
             pickupPoint: `${base}/pickup-points`,
             documents: `${base}/documents`,

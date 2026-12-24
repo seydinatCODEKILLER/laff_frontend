@@ -44,3 +44,10 @@ export interface PendingPartner {
   vehicle?: VehicleType;
   createdAt: string;
 }
+
+/** Dernière décision de LAFF sur un dossier, telle que la voit le propriétaire */
+export interface LatestReview {
+  status: ReviewDecision;
+  reason: string | null;
+  createdAt: string;
+}

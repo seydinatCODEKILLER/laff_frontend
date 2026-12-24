@@ -6,16 +6,18 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { getErrorMessage } from "@/lib/api/errors";
 import type { VerificationStatus } from "@/types/common";
-import { DOCUMENT_SLOTS } from "../documents";
+import { DOCUMENT_SLOTS, formatDocumentDate } from "../documents";
 import { useDocumentUrl, useUploadDocument } from "../queries";
-import type { DocumentType, PartnerType, VerificationDocument } from "../types";
+import type { DocumentType, LatestReview, PartnerType, VerificationDocument } from "../types";
 import { DocumentSlot } from "./document-slot";
+import { CircleAlert } from "lucide-react";
 
 interface DocumentsPanelProps {
   targetType: PartnerType;
   targetId: string;
   status: VerificationStatus;
   documents: VerificationDocument[];
+  review?: LatestReview | null;
   /** Seul le propriétaire peut envoyer des documents */
   canEdit: boolean;
 }
@@ -41,6 +43,7 @@ export function DocumentsPanel({
   targetId,
   status,
   documents,
+  review,
   canEdit,
 }: DocumentsPanelProps) {
   const router = useRouter();
@@ -49,6 +52,7 @@ export function DocumentsPanel({
   const [toReplace, setToReplace] = useState<{ type: DocumentType; file: File } | null>(null);
   const slots = DOCUMENT_SLOTS[targetType] ?? [];
   const byType = new Map(documents.map((doc) => [doc.type, doc]));
+  const notice = review && review.status === status ? review : null;
   const locked = !canEdit || status === "SUSPENDED";
 
   function send(type: DocumentType, file: File) {
@@ -88,6 +92,19 @@ export function DocumentsPanel({
 
   return (
     <div className="space-y-4">
+      {notice && (
+        <div
+          role="status"
+          className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm"
+        >
+          <p className="flex items-center gap-2 font-medium text-destructive">
+            <CircleAlert className="size-4 shrink-0" aria-hidden />
+            {notice.status === "REJECTED" ? "Dossier refusé" : "Suspendu"} le{" "}
+            {formatDocumentDate(notice.createdAt)}
+          </p>
+          {notice.reason && <p className="mt-2 whitespace-pre-line">{notice.reason}</p>}
+        </div>
+      )}
       <p className="text-sm text-muted-foreground">{intro(status, documents.length, canEdit)}</p>
 
       <ul className="space-y-3">

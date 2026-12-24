@@ -17,6 +17,7 @@ interface ShopReadinessProps {
   /** Connu seulement du propriétaire : l'étape est masquée sinon */
   documentCount?: number;
   links?: { pickupPoint?: string; documents?: string; validation?: string };
+  reviewReason?: string | null;
   className?: string;
 }
 
@@ -25,6 +26,7 @@ function buildSteps({
   pickupPointCount,
   documentCount,
   links,
+  reviewReason,
 }: ShopReadinessProps): Step[] {
   const steps: Step[] = [
     { title: "Boutique créée", detail: "Nom et téléphone enregistrés.", state: "done" },
@@ -57,8 +59,16 @@ function buildSteps({
   const validation: Record<ShopReadinessProps["status"], Pick<Step, "detail" | "state">> = {
     APPROVED: { detail: "Votre boutique est validée.", state: "done" },
     PENDING: { detail: "LAFF examine votre dossier.", state: "todo" },
-    REJECTED: { detail: "Dossier refusé. Corrigez-le et renvoyez-le.", state: "blocked" },
-    SUSPENDED: { detail: "Boutique suspendue. Contactez LAFF.", state: "blocked" },
+    REJECTED: {
+      detail: reviewReason
+        ? `Refusé : ${reviewReason}`
+        : "Dossier refusé. Corrigez-le et renvoyez-le.",
+      state: "blocked",
+    },
+    SUSPENDED: {
+      detail: reviewReason ? `Suspendue : ${reviewReason}` : "Boutique suspendue. Contactez LAFF.",
+      state: "blocked",
+    },
   };
   steps.push({
     title: "Validation par LAFF",
@@ -155,7 +165,7 @@ export function ShopReadiness(props: ShopReadinessProps) {
                   {STATE_LABEL[step.state]}
                 </span>
               </span>
-              <span className="mt-0.5 block text-sm text-sidebar-foreground/70">{step.detail}</span>
+              <span className="mt-0.5 block text-sm text-sidebar-foreground/70 line-clamp-4">{step.detail}</span>
             </>
           );
           return (

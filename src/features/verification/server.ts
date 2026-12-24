@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { api } from "@/lib/api/server";
 import type {
+  LatestReview,
   PartnerType,
   PendingPartner,
   VehicleType,
@@ -55,4 +56,12 @@ export const getVerificationDetails = cache(async (targetType: PartnerType, targ
     if (isApiError(error) && (error.status === 400 || error.status === 404)) notFound();
     throw error;
   }
+});
+
+/** Réservé au propriétaire. Null tant que LAFF n'a rien décidé. */
+export const getLatestReview = cache(async (targetType: PartnerType, targetId: string) => {
+  const { data } = await api.get<LatestReview | null>(
+    `/verification/${targetType}/${targetId}/documents/review`,
+  );
+  return data;
 });
