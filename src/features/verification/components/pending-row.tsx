@@ -12,64 +12,84 @@ import {
 import type { PendingPartner } from "../types";
 import { PartnerTile } from "./partner-tile";
 
-/** Colonnes partagées entre l'en-tête du tableau et ses lignes */
-export const PENDING_COLUMNS = "md:grid-cols-[minmax(0,2fr)_7rem_minmax(0,1.3fr)_11rem_1rem]";
-
-const BAR: Record<WaitLevel, string> = {
-  fresh: "before:bg-success",
-  waiting: "before:bg-brand",
-  late: "before:bg-destructive",
-};
-const CHIP: Record<WaitLevel, string> = {
-  fresh: "bg-success/15 text-success",
-  waiting: "bg-brand/20 text-foreground",
-  late: "bg-destructive/10 text-destructive",
+const STYLE: Record<
+  WaitLevel,
+  { accent: string; chip: string; dot: string }
+> = {
+  fresh: {
+    accent: "bg-success",
+    chip: "bg-success/10 text-success ring-success/20",
+    dot: "bg-success",
+  },
+  waiting: {
+    accent: "bg-brand",
+    chip: "bg-brand/15 text-brand ring-brand/30",
+    dot: "bg-brand",
+  },
+  late: {
+    accent: "bg-destructive",
+    chip: "bg-destructive/10 text-destructive ring-destructive/20",
+    dot: "bg-destructive",
+  },
 };
 
 export function PendingRow({ partner }: { partner: PendingPartner }) {
   const level = waitLevel(partner.createdAt);
+  const s = STYLE[level];
 
   return (
     <Link
       href={verificationPaths.review(partner.type, partner.id)}
       className={cn(
-        "group relative grid items-center gap-x-4 gap-y-2 px-5 py-4 transition-colors outline-none before:absolute before:inset-y-0 before:left-0 before:w-1 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-        PENDING_COLUMNS,
-        BAR[level],
+        "group relative flex items-center gap-3 rounded-2xl border bg-card p-4 pl-5 transition-all outline-none",
+        "border-foreground/10 hover:border-brand/40 hover:shadow-md hover:shadow-foreground/5",
+        "focus-visible:border-brand/40 focus-visible:ring-2 focus-visible:ring-ring",
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <PartnerTile type={partner.type} className="size-10 rounded-xl" />
-        <div className="min-w-0">
-          <p className="truncate font-medium">{partner.name}</p>
-          <p className="truncate text-xs text-muted-foreground md:hidden">
-            {PARTNER_LABELS[partner.type].singular} · {partner.phone}
-          </p>
-        </div>
+      {/* Barre d'urgence verticale */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute top-1/2 left-0 h-8 w-1 -translate-y-1/2 rounded-r-full",
+          s.accent,
+        )}
+      />
+
+      <PartnerTile type={partner.type} className="size-11 [&>svg]:size-5" />
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-semibold tracking-tight">
+          {partner.name}
+        </p>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          {PARTNER_LABELS[partner.type].singular}
+          <span className="mx-1.5 text-muted-foreground/40">·</span>
+          {partner.phone}
+          {partner.vehicle && (
+            <>
+              <span className="mx-1.5 text-muted-foreground/40">·</span>
+              {VEHICLE_LABELS[partner.vehicle]}
+            </>
+          )}
+        </p>
       </div>
 
-      <p className="hidden text-sm text-muted-foreground md:block">
-        {PARTNER_LABELS[partner.type].singular}
-      </p>
-      <p className="hidden truncate text-sm text-muted-foreground md:block">
-        {partner.phone}
-        {partner.vehicle && ` · ${VEHICLE_LABELS[partner.vehicle]}`}
-      </p>
-
-      <p
-        className={cn(
-          "inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-          CHIP[level],
-        )}
-      >
-        <Clock className="size-3.5" aria-hidden />
-        Créé {ageLabel(partner.createdAt)}
-      </p>
-
-      <ChevronRight
-        className="absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground transition-transform group-hover:translate-x-0.5 md:static md:translate-y-0 md:group-hover:translate-x-0.5"
-        aria-hidden
-      />
+      <div className="flex shrink-0 items-center gap-2">
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ring-1",
+            s.chip,
+          )}
+        >
+          <span aria-hidden className={cn("size-1.5 rounded-full", s.dot)} />
+          <Clock className="hidden size-3 sm:inline" aria-hidden />
+          {ageLabel(partner.createdAt)}
+        </span>
+        <ChevronRight
+          aria-hidden
+          className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block"
+        />
+      </div>
     </Link>
   );
 }

@@ -35,7 +35,7 @@ export function PartnerHeader({ partner }: { partner: PendingPartner }) {
       <div className="-mt-9 flex flex-wrap items-start gap-x-4 gap-y-3 px-4 sm:-mt-10 sm:px-6">
         <PartnerTile
           type={partner.type}
-          className="relative size-18 rounded-2xl bg-brand ring-4 ring-background sm:size-20 [&>svg]:size-7"
+          className="relative size-18 rounded-2xl bg-brand text-brand-foreground ring-4 ring-background sm:size-20 [&>svg]:size-7"
         />
         <div className="min-w-0 flex-1 pt-10 sm:pt-11">
           <p className="text-sm text-muted-foreground">{PARTNER_LABELS[partner.type].singular}</p>

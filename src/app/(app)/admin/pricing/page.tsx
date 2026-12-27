@@ -1,4 +1,3 @@
-// src/app/(app)/admin/pricing/page.tsx (ou ton chemin actuel)
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/shared/page-header";
 import { TariffMatrix } from "@/features/pricing/admin/components/tariff-matrix";

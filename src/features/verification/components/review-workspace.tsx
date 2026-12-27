@@ -180,38 +180,39 @@ export function ReviewWorkspace({ targetType, targetId, name, documents }: Revie
         aria-label="Décision sur le dossier"
         className="fixed bottom-5 left-1/2 z-20 w-[min(44rem,calc(100vw-2rem))] -translate-x-1/2 md:left-[calc(50%+8rem)]"
       >
-        <div className="flex items-center gap-3 rounded-2xl bg-[#0f1b2d] py-2.5 pr-2.5 pl-5 text-white shadow-[0_18px_40px_-12px_rgba(15,27,45,0.6)]">
+        <div className="flex items-center gap-2 rounded-2xl bg-[#0f1b2d] py-2 pr-2 pl-4 text-white shadow-[0_18px_40px_-12px_rgba(15,27,45,0.6)] sm:gap-3 sm:py-2.5 sm:pr-2.5 sm:pl-5">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{name}</p>
             <div className="mt-1 flex items-center gap-2">
-              <div className="h-1 w-16 overflow-hidden rounded-full bg-white/15">
+              <div className="h-1 w-14 overflow-hidden rounded-full bg-white/15 sm:w-16">
                 <div
                   className="h-full rounded-full bg-brand transition-all"
                   style={{ width: total ? `${(seen.size / total) * 100}%` : "0%" }}
                 />
               </div>
-              <p className="text-xs text-white/60">
+              <p className="text-xs text-white/60 tabular-nums">
                 {seen.size}/{total} consulté{seen.size > 1 ? "s" : ""}
               </p>
             </div>
           </div>
           <Button
             variant="outline"
-            size="lg"
-            className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            aria-label="Refuser le dossier"
+            className="h-9 shrink-0 border-white/25 bg-transparent px-2.5 text-white hover:bg-white/10 hover:text-white sm:px-4"
             onClick={() => setDecision("REJECTED")}
           >
             <X aria-hidden />
-            Refuser
+            <span className="hidden sm:inline">Refuser</span>
           </Button>
           <Button
             variant="brand"
-            size="lg"
+            aria-label="Valider le dossier"
             disabled={total === 0}
+            className="h-9 shrink-0 px-2.5 sm:px-4"
             onClick={() => setDecision("APPROVED")}
           >
             <Check aria-hidden />
-            Valider
+            <span className="hidden sm:inline">Valider</span>
           </Button>
         </div>
       </div>

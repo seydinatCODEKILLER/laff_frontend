@@ -43,7 +43,7 @@ export default async function ReviewPage({
     <div className="mx-auto max-w-4xl space-y-8 pb-28">
       <Link
         href={verificationPaths.queue()}
-        className="-ml-1 inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="-ml-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden />
         Validations
@@ -52,7 +52,7 @@ export default async function ReviewPage({
       <PartnerSummary partner={partner} />
 
       {details.reviews.length > 0 && (
-        <section className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6">
+        <section className="rounded-2xl border border-amber-200/60 bg-amber-50/50 p-6 dark:border-amber-500/20 dark:bg-amber-500/5">
           <h2 className="font-heading text-lg font-bold tracking-tight">Dossier déjà examiné</h2>
           <div className="mt-5">
             <ReviewHistory reviews={details.reviews} />

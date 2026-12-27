@@ -27,7 +27,10 @@ export function PartnerSummary({ partner }: { partner: PendingPartner }) {
   return (
     <header className="space-y-5">
       <div className="flex flex-wrap items-center gap-4">
-        <PartnerTile type={partner.type} className="size-14 rounded-2xl bg-brand [&>svg]:size-6" />
+        <PartnerTile
+          type={partner.type}
+          className="size-14 rounded-2xl bg-brand text-brand-foreground [&>svg]:size-6"
+        />{" "}
         <h1 className="min-w-0 flex-1 basis-40 font-heading text-2xl font-extrabold tracking-tight font-stretch-94% sm:truncate sm:text-4xl">
           {partner.name}
         </h1>
