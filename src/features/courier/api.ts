@@ -26,4 +26,13 @@ export const courierApi = {
   reportIncident: async ({ id, note }: { id: string; note: string }) => {
     await browserApi.post(`${base}/missions/${id}/incident`, { note });
   },
+  acceptInvitation: async (companyId: string) => {
+    await browserApi.post(`${base}/invitations/${companyId}/accept`);
+  },
+  declineInvitation: async (companyId: string) => {
+    await browserApi.delete(`${base}/invitations/${companyId}`);
+  },
+  leaveCompany: async () => {
+    await browserApi.delete(`${base}/company`);
+  },
 };

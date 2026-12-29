@@ -72,3 +72,28 @@ export interface MissionStatusInput {
   code?: string;
   cashCollected?: boolean;
 }
+
+export interface Invitation {
+  createdAt: string;
+  company: { id: string; name: string; phone: string };
+}
+
+export interface HistoryItem {
+  id: string;
+  reference: string;
+  status: "DELIVERED" | "CANCELLED";
+  price: number;
+  courierEarning: number | null;
+  createdAt: string;
+  deliveredAt: string | null;
+  fromZone: { name: string };
+  toZone: { name: string };
+}
+
+export interface Earnings {
+  deliveredCount: number;
+  earnings: number;
+  cashCollected: number;
+  commissionDue: number;
+  currency: "XOF";
+}

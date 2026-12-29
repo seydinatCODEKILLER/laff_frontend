@@ -44,3 +44,18 @@ export function useReportIncident() {
   const refresh = useRefresh();
   return useMutation({ mutationFn: courierApi.reportIncident, onSuccess: refresh });
 }
+
+export function useAcceptInvitation() {
+  const refresh = useRefresh();
+  return useMutation({ mutationFn: courierApi.acceptInvitation, onSuccess: refresh });
+}
+
+export function useDeclineInvitation() {
+  const refresh = useRefresh();
+  return useMutation({ mutationFn: courierApi.declineInvitation, onSuccess: refresh });
+}
+
+export function useLeaveCompany() {
+  const refresh = useRefresh();
+  return useMutation({ mutationFn: courierApi.leaveCompany, onSuccess: refresh });
+}
