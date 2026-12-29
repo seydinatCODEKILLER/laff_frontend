@@ -17,26 +17,26 @@ const STATUS_ORDER: Record<Mission["status"], number> = {
 
 export default async function MissionsPage() {
   const missions = await getMissions();
-  const sorted = [...missions].sort(
-    (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status],
-  );
+  const sorted = [...missions].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
 
   return (
-    <div className=" space-y-4">
+    <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
         title="Missions en cours"
         description={
           sorted.length === 0
-            ? "Collectez, livrez, et confirmez chaque étape ici."
+            ? "Collectez, livrez et confirmez chaque étape ici."
             : `${sorted.length} mission${sorted.length > 1 ? "s" : ""} à traiter.`
         }
       />
       {sorted.length === 0 ? (
-        <EmptyState
-          icon={Truck}
-          title="Aucune mission en cours"
-          description="Les propositions que vous acceptez apparaissent ici."
-        />
+        <div className="rounded-3xl bg-card p-6 shadow-sm shadow-foreground/5">
+          <EmptyState
+            icon={Truck}
+            title="Aucune mission en cours"
+            description="Les propositions que vous acceptez apparaissent ici."
+          />
+        </div>
       ) : (
         <MissionsList missions={sorted} />
       )}

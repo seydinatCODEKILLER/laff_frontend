@@ -1,4 +1,4 @@
-import { ChevronRight, FileCheck, Inbox, Truck } from "lucide-react";
+import { ArrowUpRight, ChevronRight, FileCheck, Inbox, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
@@ -13,66 +13,52 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Espace livreur" };
 
+const TONES = {
+  brand: "bg-brand/10 text-brand",
+  sky: "bg-sky-500/10 text-sky-700 dark:text-sky-400",
+};
+
 function Tile({
   href,
   icon: Icon,
   count,
   label,
   tone,
-  badge,
 }: {
   href: string;
   icon: typeof Inbox;
   count: number;
   label: string;
-  tone: "brand" | "sky";
-  badge?: string;
+  tone: keyof typeof TONES;
 }) {
-  const active = count > 0;
   return (
     <Link
       href={href}
-      className={cn(
-        "group relative flex items-center gap-4 rounded-2xl bg-card p-5 ring-1 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active
-          ? "ring-foreground/10 hover:shadow-md hover:ring-brand/40"
-          : "ring-foreground/10 hover:ring-foreground/20",
-      )}
+      className="group flex flex-col gap-5 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5 outline-none transition-shadow hover:shadow-lg hover:shadow-foreground/5 focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span
-        aria-hidden
-        className={cn(
-          "flex size-11 shrink-0 items-center justify-center rounded-xl [&>svg]:size-5",
-          tone === "brand" && "bg-brand/15 text-brand",
-          tone === "sky" && "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400",
-        )}
-      >
-        <Icon />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-2">
-          <span className="font-heading text-3xl leading-none font-bold tracking-tight tabular-nums">
-            {count}
-          </span>
-          {active && badge && (
-            <span
-              className={cn(
-                "inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold ring-1",
-                tone === "brand" && "bg-brand/15 text-brand ring-brand/30",
-                tone === "sky" &&
-                  "bg-sky-100 text-sky-700 ring-sky-600/20 dark:bg-sky-500/15 dark:text-sky-400 dark:ring-sky-500/30",
-              )}
-            >
-              {badge}
-            </span>
-          )}
-        </div>
-        <span className="mt-1 block text-sm text-muted-foreground">{label}</span>
+      <div className="flex items-center justify-between">
+        <span
+          aria-hidden
+          className={cn("flex size-11 items-center justify-center rounded-full", TONES[tone])}
+        >
+          <Icon className="size-5" />
+        </span>
+        <ArrowUpRight
+          aria-hidden
+          className="size-4 text-muted-foreground/50 transition-colors group-hover:text-foreground"
+        />
       </div>
-      <ChevronRight
-        className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
-        aria-hidden
-      />
+      <div>
+        <span
+          className={cn(
+            "font-heading text-4xl font-bold leading-none tabular-nums",
+            count === 0 && "text-muted-foreground/50",
+          )}
+        >
+          {count}
+        </span>
+        <span className="mt-2 block text-sm leading-snug text-muted-foreground">{label}</span>
+      </div>
     </Link>
   );
 }
@@ -88,7 +74,7 @@ export default async function CourierHomePage() {
   const pending = courier.status !== "APPROVED";
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
         title="Bonjour"
         description={`${VEHICLE_LABELS[courier.vehicleType]} · ${courier.company ? courier.company.name : "Indépendant"}`}
@@ -99,33 +85,24 @@ export default async function CourierHomePage() {
       {pending && (
         <Link
           href={`${ROUTES.courier}/documents`}
-          className="group flex items-start gap-4 rounded-2xl border border-amber-300/60 bg-amber-50/50 p-5 transition-all outline-none hover:border-amber-400 hover:bg-amber-50 focus-visible:ring-2 focus-visible:ring-ring dark:border-amber-500/30 dark:bg-amber-500/5 dark:hover:bg-amber-500/10"
+          className="flex items-center gap-4 rounded-3xl bg-amber-500/10 p-5 outline-none transition-colors hover:bg-amber-500/15 focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span
-            aria-hidden
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
-          >
-            <FileCheck className="size-5" />
-          </span>
+          <FileCheck aria-hidden className="size-6 shrink-0 text-amber-700 dark:text-amber-400" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{copy.title}</p>
             <p className="mt-0.5 text-sm text-muted-foreground">{copy.description}</p>
           </div>
-          <ChevronRight
-            className="mt-1 size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-            aria-hidden
-          />
+          <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         </Link>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5">
         <Tile
           href={`${ROUTES.courier}/proposals`}
           icon={Inbox}
           count={proposals.length}
           label={proposals.length > 1 ? "propositions à traiter" : "proposition à traiter"}
           tone="brand"
-          badge="à traiter"
         />
         <Tile
           href={`${ROUTES.courier}/missions`}
@@ -133,7 +110,6 @@ export default async function CourierHomePage() {
           count={missions.length}
           label={missions.length > 1 ? "missions en cours" : "mission en cours"}
           tone="sky"
-          badge="en cours"
         />
       </div>
 

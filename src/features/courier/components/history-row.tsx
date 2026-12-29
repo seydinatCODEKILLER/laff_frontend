@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { formatDateTime } from "@/features/deliveries/labels";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "../labels";
@@ -6,30 +6,33 @@ import type { HistoryItem } from "../types";
 
 export function HistoryRow({ item }: { item: HistoryItem }) {
   const delivered = item.status === "DELIVERED";
+  const Icon = delivered ? Check : X;
+
   return (
-    <article className="relative flex items-center gap-4 overflow-hidden rounded-2xl bg-card p-4 pl-5 ring-1 ring-foreground/10">
+    <article className="flex items-center gap-3 py-4">
       <span
         aria-hidden
         className={cn(
-          "absolute inset-y-0 left-0 w-1",
-          delivered ? "bg-success" : "bg-muted-foreground/40",
+          "flex size-10 shrink-0 items-center justify-center rounded-full",
+          delivered ? "bg-success/10 text-success" : "bg-muted text-muted-foreground",
         )}
-      />
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
-          {item.fromZone.name}
-          <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
+      >
+        <Icon className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-medium leading-snug">
+          {item.fromZone.name} <span className="text-muted-foreground">vers</span>{" "}
           {item.toZone.name}
         </p>
-        <p className="text-xs text-muted-foreground">
-          <span className="font-mono">{item.reference}</span> ·{" "}
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {formatDateTime(item.deliveredAt ?? item.createdAt)}
         </p>
+        <p className="text-xs text-muted-foreground/70">{item.reference}</p>
       </div>
-      <div className="text-right">
+      <div className="shrink-0 text-right">
         {delivered ? (
           <>
-            <p className="font-heading font-bold">
+            <p className="font-heading font-bold tabular-nums">
               {item.courierEarning != null ? formatPrice(item.courierEarning) : "—"}
             </p>
             <p className="text-xs text-muted-foreground">sur {formatPrice(item.price)}</p>

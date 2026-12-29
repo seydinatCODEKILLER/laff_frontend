@@ -1,7 +1,7 @@
 // src/features/courier/components/zones-card.tsx
 "use client";
 
-import { Check, Save } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -32,92 +32,78 @@ export function ZonesCard({ zones, selectedIds }: ZonesCardProps) {
   }
 
   return (
-    <section className="rounded-2xl bg-card ring-1 ring-foreground/10">
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-foreground/5 p-6 sm:p-8">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-heading text-lg font-bold font-stretch-94%">
-              Mes zones de collecte
-            </h2>
-            {zones.length > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium tabular-nums">
-                {selected.size} sélectionnée{selected.size > 1 ? "s" : ""}
-              </span>
-            )}
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Vous ne recevez que les livraisons dont le colis est à récupérer dans l&apos;une de ces
-            zones.
-          </p>
-        </div>
-      </header>
-
-      <div className="p-6 sm:p-8">
-        {zones.length === 0 ? (
-          <p className="rounded-xl border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground">
-            Aucune zone n&apos;est ouverte pour le moment.
-          </p>
-        ) : (
-          <ul className="flex flex-wrap gap-2" aria-label="Zones">
-            {zones.map((zone) => {
-              const on = selected.has(zone.id);
-              return (
-                <li key={zone.id}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggle(zone.id)}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      on
-                        ? "border-brand bg-brand/10 text-foreground ring-2 ring-brand/20"
-                        : "border-foreground/10 text-muted-foreground hover:border-brand/40 hover:bg-muted/40 hover:text-foreground",
-                    )}
-                  >
-                    {on && (
-                      <span
-                        aria-hidden
-                        className="flex size-4 items-center justify-center rounded-full bg-brand text-brand-foreground"
-                      >
-                        <Check className="size-2.5" />
-                      </span>
-                    )}
-                    {zone.name}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+    <section className="rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5 sm:p-7">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-heading text-lg font-bold">Mes zones de collecte</h2>
+        {zones.length > 0 && (
+          <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+            {selected.size} sur {zones.length}
+          </span>
         )}
+      </div>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Vous ne recevez que les livraisons dont le colis est à récupérer dans l’une de ces zones.
+      </p>
 
-        {save.error && (
-          <p
-            role="alert"
-            className="mt-3 rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
-          >
-            {getErrorMessage(save.error)}
-          </p>
-        )}
+      {zones.length === 0 ? (
+        <p className="mt-5 rounded-2xl bg-muted/50 p-4 text-sm text-muted-foreground">
+          Aucune zone n’est ouverte pour le moment.
+        </p>
+      ) : (
+        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Zones">
+          {zones.map((zone) => {
+            const on = selected.has(zone.id);
+            const Icon = on ? Check : Plus;
+            return (
+              <li key={zone.id}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(zone.id)}
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                    on
+                      ? "bg-brand text-brand-foreground"
+                      : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  <Icon aria-hidden className="size-4" />
+                  {zone.name}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+      {save.error && (
+        <p role="alert" className="mt-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
+          {getErrorMessage(save.error)}
+        </p>
+      )}
+
+      {zones.length > 0 && selected.size === 0 && (
+        <p className="mt-4 text-sm text-muted-foreground">Choisissez au moins une zone.</p>
+      )}
+
+      {dirty && (
+        <div className="mt-5 flex gap-2">
           <Button
             variant="brand"
-            disabled={!dirty || save.isPending}
+            size="lg"
+            className="flex-1 rounded-full"
+            disabled={save.isPending}
             onClick={() => save.mutate([...selected])}
           >
-            <Save aria-hidden />
             {save.isPending ? "Enregistrement…" : "Enregistrer mes zones"}
           </Button>
-          {dirty && !save.isPending && (
-            <Button variant="ghost" onClick={reset}>
+          {!save.isPending && (
+            <Button variant="ghost" size="lg" className="rounded-full" onClick={reset}>
               Annuler
             </Button>
           )}
-          {selected.size === 0 && (
-            <p className="text-sm text-muted-foreground">Choisissez au moins une zone.</p>
-          )}
         </div>
-      </div>
+      )}
     </section>
   );
 }

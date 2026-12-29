@@ -7,17 +7,17 @@ import type { Earnings } from "../types";
 
 export function PeriodTabs({ active }: { active: PeriodKey }) {
   return (
-    <nav aria-label="Période" className="mb-5 flex gap-2 overflow-x-auto">
+    <nav aria-label="Période" className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1">
       {PERIODS.map(({ value, label }) => (
         <Link
           key={value}
           href={`${ROUTES.courier}/earnings?period=${value}`}
           aria-current={value === active ? "page" : undefined}
           className={cn(
-            "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "flex min-h-10 flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             value === active
-              ? "bg-primary text-primary-foreground"
-              : "bg-muted text-muted-foreground hover:text-foreground",
+              ? "bg-card text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {label}
@@ -30,29 +30,29 @@ export function PeriodTabs({ active }: { active: PeriodKey }) {
 export function EarningsSummary({ earnings }: { earnings: Earnings }) {
   const count = earnings.deliveredCount;
   return (
-    <div className="space-y-4">
-      <section className="rounded-2xl bg-sidebar p-6 text-sidebar-foreground sm:p-8">
+    <div className="space-y-5">
+      <section className="rounded-[2rem] bg-sidebar px-6 py-10 text-center text-sidebar-foreground">
         <p className="text-sm text-sidebar-foreground/70">Votre part</p>
-        <p className="mt-1 font-heading text-4xl font-bold font-stretch-94% sm:text-5xl">
+        <p className="mt-2 font-heading text-5xl font-bold tabular-nums">
           {formatPrice(earnings.earnings)}
         </p>
-        <p className="mt-3 text-sm text-sidebar-foreground/70">
+        <p className="mt-5 inline-block rounded-full bg-sidebar-foreground/10 px-3 py-1.5 text-xs">
           {count === 0
             ? "Aucune livraison terminée sur cette période."
             : `${count} ${count > 1 ? "livraisons terminées" : "livraison terminée"}`}
         </p>
       </section>
 
-      <dl className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
+      <dl className="divide-y divide-foreground/5 rounded-3xl bg-card px-5 shadow-sm shadow-foreground/5">
+        <div className="flex items-center justify-between gap-4 py-4">
           <dt className="text-sm text-muted-foreground">Montant des livraisons</dt>
-          <dd className="mt-1 font-heading text-xl font-bold">
+          <dd className="font-heading text-lg font-bold tabular-nums">
             {formatPrice(earnings.cashCollected)}
           </dd>
         </div>
-        <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
+        <div className="flex items-center justify-between gap-4 py-4">
           <dt className="text-sm text-muted-foreground">Commission LAFF</dt>
-          <dd className="mt-1 font-heading text-xl font-bold">
+          <dd className="font-heading text-lg font-bold tabular-nums">
             {formatPrice(earnings.commissionDue)}
           </dd>
         </div>

@@ -19,28 +19,15 @@ import { MissionStatusPill } from "./mission-status-pill";
 
 type StopState = "next" | "done" | "pending" | "warning";
 
-function StopIcon({ state, icon: Icon }: { state: StopState; icon: typeof Store }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "relative flex size-9 shrink-0 items-center justify-center rounded-full",
-        state === "next" && "bg-brand text-brand-foreground",
-        state === "done" && "bg-success/15 text-success",
-        state === "pending" && "bg-muted text-muted-foreground",
-        state === "warning" && "bg-destructive/10 text-destructive",
-      )}
-    >
-      {state === "next" && (
-        <span
-          aria-hidden
-          className="absolute -inset-1 animate-pulse rounded-full ring-2 ring-brand/30"
-        />
-      )}
-      {state === "done" ? <Check className="size-4" /> : <Icon className="size-4" />}
-    </span>
-  );
-}
+const STOP_STYLES: Record<StopState, string> = {
+  next: "bg-brand text-brand-foreground ring-4 ring-brand/20",
+  done: "bg-success/15 text-success",
+  pending: "bg-muted text-muted-foreground",
+  warning: "bg-destructive/10 text-destructive",
+};
+
+const ROUND =
+  "flex size-11 shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
 
 function Stop({
   icon: Icon,
@@ -48,6 +35,7 @@ function Stop({
   address,
   href,
   state,
+  last,
   children,
 }: {
   icon: typeof Store;
@@ -55,36 +43,48 @@ function Stop({
   address: string;
   href: string;
   state: StopState;
+  last?: boolean;
   children?: React.ReactNode;
 }) {
-  const muted = state === "pending";
+  const Shown = state === "done" ? Check : Icon;
   return (
-    <div className="relative z-10 flex gap-3">
-      <StopIcon state={state} icon={Icon} />
-      <div className="min-w-0 flex-1 pt-0.5">
-        <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-          {label}
-        </p>
+    <li className="flex gap-3">
+      <div className="flex flex-col items-center">
+        <span
+          aria-hidden
+          className={cn("flex size-9 items-center justify-center rounded-full", STOP_STYLES[state])}
+        >
+          <Shown className="size-4" />
+        </span>
+        {!last && (
+          <span
+            aria-hidden
+            className={cn(
+              "my-1.5 w-0.5 flex-1 rounded-full",
+              state === "done" ? "bg-success/40" : "bg-border",
+            )}
+          />
+        )}
+      </div>
+      <div className={cn("min-w-0 flex-1", !last && "pb-5")}>
+        <p className="text-xs text-muted-foreground">{label}</p>
         <p
-          className={cn(
-            "mt-0.5 text-[15px] leading-snug font-medium",
-            muted ? "text-muted-foreground" : "text-foreground",
-          )}
+          className={cn("leading-snug font-medium", state === "pending" && "text-muted-foreground")}
         >
           {address}
         </p>
         {children}
-        <Link
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-brand underline-offset-4 hover:underline"
-        >
-          <Navigation className="size-3.5" aria-hidden />
-          Itinéraire
-        </Link>
       </div>
-    </div>
+      <Link
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Itinéraire vers ${address}`}
+        className={cn(ROUND, "bg-muted/60 hover:bg-muted")}
+      >
+        <Navigation className="size-4" aria-hidden />
+      </Link>
+    </li>
   );
 }
 
@@ -93,108 +93,86 @@ export function MissionCard({ mission }: { mission: Mission }) {
   const isIncident = mission.status === "INCIDENT";
   const economy = mission.mode === "ECONOMY" && mission.scheduledDate;
 
-  const pickupState: StopState = isIncident ? "done" : pickupDone ? "done" : "next";
+  const pickupState: StopState = pickupDone ? "done" : "next";
   const dropoffState: StopState = isIncident ? "warning" : pickupDone ? "next" : "pending";
-  const connectorTone = isIncident ? "bg-destructive/30" : pickupDone ? "bg-brand" : "bg-border";
-
-  const hasNotes = Boolean(mission.parcelDescription || mission.instructions);
 
   return (
-    <article className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
-      <header className="flex items-start justify-between gap-3 border-b border-foreground/5 px-5 py-4">
-        <div className="min-w-0">
-          <p className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-            {mission.reference}
-          </p>
-          <p className="mt-0.5 font-heading text-2xl font-bold tracking-tight tabular-nums">
+    <article className="rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5 sm:p-6">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <p className="font-heading text-3xl font-bold tabular-nums">
             {formatPrice(mission.price)}
           </p>
+          <p className="text-xs text-muted-foreground">{mission.reference}</p>
         </div>
         <MissionStatusPill status={mission.status} />
       </header>
 
-      <div className="space-y-4 p-5">
-        {isIncident && (
-          <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3.5">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
-            <div className="text-sm">
-              <p className="font-medium text-destructive">Incident signalé</p>
-              <p className="mt-0.5 text-muted-foreground">
-                Contactez le support ou reprenez la livraison ci-dessous.
-              </p>
-            </div>
-          </div>
-        )}
-
-        <div>
-          <Stop
-            icon={Store}
-            label="Collecte"
-            address={mission.pickupAddress}
-            state={pickupState}
-            href={directionsUrl({
-              latitude: mission.pickupLatitude,
-              longitude: mission.pickupLongitude,
-              address: mission.pickupAddress,
-            })}
-          />
-          <div aria-hidden className={cn("ml-4.25 h-5 w-0.5 rounded-full", connectorTone)} />
-          <Stop
-            icon={MapPin}
-            label="Livraison"
-            address={mission.dropoffAddress}
-            state={dropoffState}
-            href={directionsUrl({
-              latitude: mission.latitude,
-              longitude: mission.longitude,
-              address: mission.dropoffAddress,
-            })}
-          >
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-sm text-muted-foreground">{mission.recipientName}</span>
-              <Link
-                href={`tel:${mission.recipientPhone}`}
-                className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground underline-offset-4 hover:bg-muted/70 hover:underline"
-              >
-                <Phone className="size-3" aria-hidden />
-                {mission.recipientPhone}
-              </Link>
-            </div>
-          </Stop>
+      {isIncident && (
+        <div className="mt-4 flex gap-3 rounded-2xl bg-destructive/10 p-4 text-sm">
+          <TriangleAlert className="size-5 shrink-0 text-destructive" aria-hidden />
+          <p>Incident signalé. Contactez le support ou reprenez la livraison.</p>
         </div>
+      )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            <Package className="size-3" aria-hidden />
-            {PARCEL_LABELS[mission.parcelSize]}
-          </span>
-          {economy && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              <Clock className="size-3" aria-hidden />
-              Économique · {formatDay(mission.scheduledDate!)}
-            </span>
-          )}
+      <ol className="mt-5">
+        <Stop
+          icon={Store}
+          label="Collecte"
+          address={mission.pickupAddress}
+          state={pickupState}
+          href={directionsUrl({
+            latitude: mission.pickupLatitude,
+            longitude: mission.pickupLongitude,
+            address: mission.pickupAddress,
+          })}
+        />
+        <Stop
+          last
+          icon={MapPin}
+          label="Livraison"
+          address={mission.dropoffAddress}
+          state={dropoffState}
+          href={directionsUrl({
+            latitude: mission.latitude,
+            longitude: mission.longitude,
+            address: mission.dropoffAddress,
+          })}
+        />
+      </ol>
+
+      <div className="mt-5 flex items-center gap-3 rounded-2xl bg-muted/50 p-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium">{mission.recipientName}</p>
+          <p className="text-sm text-muted-foreground">{mission.recipientPhone}</p>
         </div>
-
-        {hasNotes && (
-          <div className="space-y-2 rounded-xl border border-foreground/5 bg-muted/30 p-3.5 text-sm">
-            {mission.parcelDescription && (
-              <p className="flex items-start gap-2">
-                <Package className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                <span>{mission.parcelDescription}</span>
-              </p>
-            )}
-            {mission.instructions && (
-              <p className="flex items-start gap-2 text-muted-foreground">
-                <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                <span>{mission.instructions}</span>
-              </p>
-            )}
-          </div>
-        )}
-
-        <MissionActions mission={mission} />
+        <a
+          href={`tel:${mission.recipientPhone}`}
+          aria-label={`Appeler ${mission.recipientName}`}
+          className={cn(ROUND, "bg-success/15 text-success hover:bg-success/25")}
+        >
+          <Phone className="size-4" aria-hidden />
+        </a>
       </div>
+
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <Package className="size-4" aria-hidden />
+          {PARCEL_LABELS[mission.parcelSize]}
+        </span>
+        {economy && (
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="size-4" aria-hidden />
+            Économique, {formatDay(mission.scheduledDate!)}
+          </span>
+        )}
+      </div>
+      {mission.parcelDescription && <p className="mt-2 text-sm">{mission.parcelDescription}</p>}
+      {mission.instructions && (
+        <p className="mt-3 rounded-2xl bg-amber-500/10 p-3 text-sm">{mission.instructions}</p>
+      )}
+
+      <MissionActions mission={mission} />
     </article>
   );
 }
