@@ -46,6 +46,23 @@ export const DOCUMENT_SLOTS: Partial<Record<PartnerType, DocumentSlotConfig[]>> 
       description: "Attestation en cours de validité.",
     },
   ],
+  COMPANY: [
+    {
+      type: "BUSINESS_REGISTRATION",
+      title: "Registre de commerce ou NINEA",
+      description: "Prouve que votre société existe.",
+    },
+    {
+      type: "ID_CARD",
+      title: "Pièce d'identité du responsable",
+      description: "Carte nationale d'identité ou passeport.",
+    },
+    {
+      type: "INSURANCE",
+      title: "Assurance de la flotte",
+      description: "Attestation en cours de validité.",
+    },
+  ],
 };
 
 /** Retourne le message d'erreur, ou null si le fichier est accepté */
