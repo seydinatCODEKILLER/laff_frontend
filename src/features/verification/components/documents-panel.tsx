@@ -22,18 +22,51 @@ interface DocumentsPanelProps {
   canEdit: boolean;
 }
 
-function intro(status: VerificationStatus, count: number, canEdit: boolean): string {
+const SUBJECT: Record<
+  PartnerType,
+  { done: string; suspended: string; need: string; replace: string }
+> = {
+  SHOP: {
+    done: "Votre boutique est validée.",
+    suspended: "Boutique suspendue",
+    need: "valider votre boutique",
+    replace:
+      "Votre boutique repassera en attente de validation et ne pourra plus créer de livraisons tant que LAFF ne l'aura pas revalidée.",
+  },
+  COURIER: {
+    done: "Votre profil est validé.",
+    suspended: "Compte suspendu",
+    need: "valider votre profil",
+    replace:
+      "Votre profil repassera en attente de validation et vous ne recevrez plus de propositions tant que LAFF ne l'aura pas revalidé.",
+  },
+  COMPANY: {
+    done: "Votre société est validée.",
+    suspended: "Société suspendue",
+    need: "valider votre société",
+    replace:
+      "Votre société repassera en attente de validation tant que LAFF ne l'aura pas revalidée.",
+  },
+};
+
+function intro(
+  status: VerificationStatus,
+  count: number,
+  canEdit: boolean,
+  partner: PartnerType,
+): string {
+  const subject = SUBJECT[partner];
   if (!canEdit) return "Seul le propriétaire peut gérer les documents.";
   switch (status) {
     case "APPROVED":
-      return "Votre boutique est validée. Remplacer un document la remet en attente de validation.";
+      return `${subject.done} Remplacer un document la remet en attente de validation.`;
     case "REJECTED":
       return "Dossier refusé. Remplacez les documents concernés : le nouvel envoi relance la vérification.";
     case "SUSPENDED":
-      return "Boutique suspendue : l'envoi de documents est désactivé. Contactez LAFF.";
+      return `${subject.suspended} : l'envoi de documents est désactivé. Contactez LAFF.`;
     default:
       return count === 0
-        ? "Envoyez au moins un document pour que LAFF puisse valider votre boutique."
+        ? `Envoyez au moins un document pour que LAFF puisse ${subject.need}.`
         : "Dossier reçu. LAFF l'examine. Vous pouvez compléter ou remplacer un document.";
   }
 }
@@ -105,7 +138,7 @@ export function DocumentsPanel({
           {notice.reason && <p className="mt-2 whitespace-pre-line">{notice.reason}</p>}
         </div>
       )}
-      <p className="text-sm text-muted-foreground">{intro(status, documents.length, canEdit)}</p>
+      <p className="text-sm text-muted-foreground">{intro(status, documents.length, canEdit, targetType)}</p>
 
       <ul className="space-y-3">
         {slots.map((slot) => {
@@ -141,7 +174,7 @@ export function DocumentsPanel({
         open={toReplace !== null}
         onOpenChange={(open) => !open && setToReplace(null)}
         title="Remplacer ce document ?"
-        description="Votre boutique repassera en attente de validation et ne pourra plus créer de livraisons tant que LAFF ne l'aura pas revalidée."
+        description={SUBJECT[targetType].replace}
         confirmLabel="Remplacer"
         pending={upload.isPending}
         onConfirm={() => {

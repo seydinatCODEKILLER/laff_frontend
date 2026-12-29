@@ -31,6 +31,7 @@ export const NAVIGATION: Record<Role, NavItem[]> = {
     { label: "Mes boutiques", href: `${ROUTES.merchant}/shops`, icon: Store },
   ],
   COURIER: [
+    { label: "Accueil", href: ROUTES.courier, icon: Gauge },
     { label: "Missions", href: `${ROUTES.courier}/missions`, icon: Truck },
     { label: "Propositions", href: `${ROUTES.courier}/proposals`, icon: Inbox },
     { label: "Invitations", href: `${ROUTES.courier}/invitations`, icon: Mail },

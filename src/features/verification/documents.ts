@@ -24,6 +24,28 @@ export const DOCUMENT_SLOTS: Partial<Record<PartnerType, DocumentSlotConfig[]>> 
       description: "Prouve que votre commerce existe.",
     },
   ],
+  COURIER: [
+    {
+      type: "ID_CARD",
+      title: "Pièce d'identité",
+      description: "Carte nationale d'identité ou passeport.",
+    },
+    {
+      type: "DRIVING_LICENSE",
+      title: "Permis de conduire",
+      description: "Pour une moto, une voiture, une fourgonnette ou un camion.",
+    },
+    {
+      type: "VEHICLE_REGISTRATION",
+      title: "Carte grise",
+      description: "Au nom du livreur ou accompagnée d'une autorisation.",
+    },
+    {
+      type: "INSURANCE",
+      title: "Assurance du véhicule",
+      description: "Attestation en cours de validité.",
+    },
+  ],
 };
 
 /** Retourne le message d'erreur, ou null si le fichier est accepté */
