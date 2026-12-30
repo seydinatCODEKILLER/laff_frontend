@@ -1,4 +1,5 @@
 import { NewShopButton } from "./new-shop-dialog";
+import { RoutePattern } from "./route-pattern";
 
 const STEPS = [
   {
@@ -17,7 +18,7 @@ const STEPS = [
 
 export function ShopOnboarding() {
   return (
-    <div className="mx-auto max-w-xl py-6 sm:py-12">
+    <div className="mx-auto max-w-4xl py-6 sm:py-12">
       <div className="relative overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
         <div className="relative z-10 p-6 pb-32 sm:p-10 sm:pb-40">
           <h1 className="text-2xl font-semibold tracking-tight">Créez votre première boutique</h1>
@@ -58,25 +59,11 @@ export function ShopOnboarding() {
         </div>
 
         {/* Trajet décoratif : le motif signature de la page d'accueil */}
-        <svg
-          viewBox="0 0 1200 240"
-          preserveAspectRatio="xMidYMax slice"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full sm:h-40"
-        >
-          <path
-            d="M0 200 C 200 200, 260 60, 480 90 S 760 200, 960 120 S 1100 40, 1200 50"
-            fill="none"
-            stroke="var(--brand)"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeDasharray="1 12"
-          />
-          <g className="route-rider-wide">
-            <circle r="18" fill="var(--brand)" opacity="0.3" />
-            <circle r="10" fill="var(--brand)" stroke="var(--card)" strokeWidth="3" />
-          </g>
-        </svg>
+        <RoutePattern
+          seed="onboarding"
+          stops={3}
+          className="absolute inset-x-0 bottom-0 h-32 w-full sm:h-40"
+        />
       </div>
     </div>
   );

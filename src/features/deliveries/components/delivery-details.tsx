@@ -1,6 +1,4 @@
-import { Flag, MapPin, Package, Phone, Wallet } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Package, Phone, Wallet } from "lucide-react";
 import {
   CASH_PAYER_LABELS,
   formatDateTime,
@@ -12,65 +10,7 @@ import {
 } from "../labels";
 import type { DeliveryDetail } from "../types";
 
-function Stop({
-  icon: Icon,
-  tone,
-  label,
-  connector,
-  children,
-}: {
-  icon: LucideIcon;
-  tone: "brand" | "ink";
-  label: string;
-  connector?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <li className="relative flex gap-4">
-      {connector && (
-        <span
-          aria-hidden="true"
-          className="absolute top-7 -bottom-7 left-3.25 border-l-2 border-dashed border-brand/70"
-        />
-      )}
-      <span
-        aria-hidden="true"
-        className={cn(
-          "relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full",
-          tone === "brand"
-            ? "bg-brand text-brand-foreground"
-            : "bg-primary text-primary-foreground",
-        )}
-      >
-        <Icon className="size-4" />
-      </span>
-      <div className="min-w-0 space-y-0.5">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        {children}
-      </div>
-    </li>
-  );
-}
-
-function InfoCard({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: LucideIcon;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
-      <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        <Icon className="size-4" aria-hidden />
-        {title}
-      </h2>
-      <div className="space-y-1 text-sm">{children}</div>
-    </section>
-  );
-}
+const CARD = "rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5 sm:p-6";
 
 export function DeliveryDetails({
   delivery,
@@ -85,56 +25,65 @@ export function DeliveryDetails({
 
   return (
     <div className="space-y-4">
-      <section
-        aria-label="Trajet"
-        className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6"
-      >
-        <ol className="space-y-7">
-          <Stop icon={MapPin} tone="brand" label={`Collecte · ${from}`} connector>
-            <p className="font-medium">{delivery.pickupAddress}</p>
-          </Stop>
-          <Stop icon={Flag} tone="ink" label={`Livraison · ${to}`}>
-            <p className="font-medium">{delivery.recipientName}</p>
-            <p>{delivery.dropoffAddress}</p>
+      <section aria-label="Trajet" className={CARD}>
+        <ol>
+          <li className="flex gap-4">
+            <div aria-hidden className="flex flex-col items-center pt-1.5">
+              <span className="size-3 rounded-full bg-brand ring-4 ring-brand/20" />
+              <span className="mt-2 w-0.5 flex-1 rounded-full bg-border" />
+            </div>
+            <div className="min-w-0 pb-5">
+              <p className="text-xs text-muted-foreground">Collecte, {from}</p>
+              <p className="font-medium">{delivery.pickupAddress}</p>
+            </div>
+          </li>
+          <li className="flex gap-4">
+            <span aria-hidden className="mt-1.5 size-3 shrink-0 rounded-full bg-foreground" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-muted-foreground">Livraison, {to}</p>
+              <p className="font-medium">{delivery.dropoffAddress}</p>
+              <p className="text-sm text-muted-foreground">{delivery.recipientName}</p>
+            </div>
             <a
               href={`tel:${delivery.recipientPhone}`}
-              className="inline-flex items-center gap-1.5 pt-1 text-sm text-muted-foreground underline-offset-4 hover:underline"
+              aria-label={`Appeler ${delivery.recipientName} au ${delivery.recipientPhone}`}
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success/10 text-success hover:bg-success/20"
             >
-              <Phone className="size-3.5" aria-hidden />
-              {delivery.recipientPhone}
+              <Phone className="size-4" aria-hidden />
             </a>
-            {delivery.instructions && (
-              <p className="mt-3 rounded-lg bg-brand/10 p-2.5 text-sm">{delivery.instructions}</p>
-            )}
-          </Stop>
+          </li>
         </ol>
+        {delivery.instructions && (
+          <p className="mt-4 rounded-2xl bg-amber-500/10 p-3 text-sm">{delivery.instructions}</p>
+        )}
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <InfoCard icon={Package} title="Colis">
+        <section className={CARD}>
+          <Package className="mb-3 size-5 text-muted-foreground" aria-hidden />
+          <h2 className="text-xs text-muted-foreground">Colis</h2>
           <p className="font-medium">{delivery.parcelDescription}</p>
-          <p className="text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Taille : {SIZE_LABELS[delivery.parcelSize].toLowerCase()}
           </p>
-        </InfoCard>
+        </section>
 
-        <InfoCard icon={Wallet} title="Livraison et règlement">
+        <section className={CARD}>
+          <Wallet className="mb-3 size-5 text-muted-foreground" aria-hidden />
+          <h2 className="text-xs text-muted-foreground">Règlement</h2>
           <p className="font-medium">
-            {MODE_LABELS[delivery.mode]} · {formatPrice(delivery.price)}
+            {MODE_LABELS[delivery.mode]}, {formatPrice(delivery.price)}
           </p>
-          {economy && delivery.scheduledDate && delivery.slot && (
-            <p className="text-muted-foreground">
-              {formatDay(delivery.scheduledDate)}, {SLOT_LABELS[delivery.slot].title.toLowerCase()}{" "}
-              ({SLOT_LABELS[delivery.slot].range})
-            </p>
-          )}
-          <p className="text-muted-foreground">
-            Règlement par : {CASH_PAYER_LABELS[delivery.cashPayer].toLowerCase()}
-          </p>
-          {delivery.paidAt && (
-            <p className="text-muted-foreground">Réglée le {formatDateTime(delivery.paidAt)}</p>
-          )}
-        </InfoCard>
+          <div className="text-sm text-muted-foreground">
+            {economy && delivery.scheduledDate && delivery.slot && (
+              <p>
+                {formatDay(delivery.scheduledDate)}, {SLOT_LABELS[delivery.slot].range}
+              </p>
+            )}
+            <p>{CASH_PAYER_LABELS[delivery.cashPayer]}</p>
+            {delivery.paidAt && <p>Réglée le {formatDateTime(delivery.paidAt)}</p>}
+          </div>
+        </section>
       </div>
     </div>
   );
