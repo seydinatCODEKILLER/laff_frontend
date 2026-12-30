@@ -10,7 +10,7 @@ export default async function AccountPage() {
   const user = await requireSession();
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <AccountHeader user={user} />
 
       <div className="mt-10 divide-y border-t">
