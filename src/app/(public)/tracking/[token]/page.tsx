@@ -1,3 +1,4 @@
+import { MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { Brand } from "@/components/layout/brand";
 import { DeliveryCodeCard } from "@/features/tracking/components/delivery-code-card";
@@ -24,12 +25,12 @@ export default async function TrackingPage({ params }: { params: Promise<{ token
 
   return (
     <div className="min-h-dvh bg-background">
-      <header className="mx-auto flex max-w-xl items-center justify-between px-4 py-5">
+      <header className="mx-auto flex max-w-md items-center justify-between px-4 py-4">
         <Brand />
-        <span className="text-sm text-muted-foreground">Suivi de livraison</span>
+        <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">Suivi</span>
       </header>
 
-      <main className="mx-auto max-w-xl space-y-4 px-4 pb-12">
+      <main className="mx-auto max-w-md space-y-3 px-4 pb-12">
         <TrackingHero delivery={delivery} />
         <TrackingSteps delivery={delivery} />
         {delivery.deliveryCode && showsCode(delivery.status) && (
@@ -38,11 +39,14 @@ export default async function TrackingPage({ params }: { params: Promise<{ token
         {canChangeSlot(delivery) && (
           <SlotEditor token={token} scheduledDate={delivery.scheduledDate} slot={delivery.slot} />
         )}
-        <section className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
-          <h2 className="font-heading text-lg font-bold font-stretch-94%">
-            Adresse de livraison
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{delivery.dropoffAddress}</p>
+        <section className="flex gap-3 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
+            <MapPin className="size-4" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-xs text-muted-foreground">Adresse de livraison</h2>
+            <p className="font-medium">{delivery.dropoffAddress}</p>
+          </div>
         </section>
         <TrackingTimeline history={delivery.history} />
       </main>

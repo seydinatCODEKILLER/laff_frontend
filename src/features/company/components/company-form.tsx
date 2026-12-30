@@ -14,7 +14,7 @@ interface CompanyFormProps {
 }
 
 const INPUT =
-  "h-13 rounded-2xl border-transparent bg-muted/60 pl-11 shadow-none focus-visible:bg-card";
+  "h-13 rounded-xl border-transparent bg-muted/60 pl-11 shadow-none focus-visible:bg-card mt-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 placeholder:text-muted-foreground";
 const ICON = "pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground";
 
 export function CompanyForm({ company }: CompanyFormProps) {

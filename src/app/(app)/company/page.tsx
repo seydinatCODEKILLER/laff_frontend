@@ -20,21 +20,19 @@ export default async function CompanyHomePage() {
         description="Gérez votre équipe de livreurs et les livraisons qu'on vous confie."
       />
       {companies.length === 0 ? (
-        <div className="rounded-3xl bg-card p-6 shadow-sm shadow-foreground/5">
-          <EmptyState
-            icon={Building2}
-            title="Créez votre première société"
-            description="Elle sera validée par LAFF avant de pouvoir recevoir des livraisons."
-            action={
-              <CreateCompanyDialog
-                className={cn(buttonVariants({ variant: "brand", size: "lg" }), "rounded-full")}
-              >
-                <Plus className="size-4" aria-hidden />
-                Nouvelle société
-              </CreateCompanyDialog>
-            }
-          />
-        </div>
+        <EmptyState
+          icon={Building2}
+          title="Créez votre première société"
+          description="Elle sera validée par LAFF avant de pouvoir recevoir des livraisons."
+          action={
+            <CreateCompanyDialog
+              className={cn(buttonVariants({ variant: "brand", size: "lg" }), "rounded-full")}
+            >
+              <Plus className="size-4" aria-hidden />
+              Nouvelle société
+            </CreateCompanyDialog>
+          }
+        />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {companies.map((company) => (

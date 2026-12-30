@@ -33,46 +33,43 @@ export function SlotEditor({ token, scheduledDate, slot }: SlotEditorProps) {
   }
 
   return (
-    <section className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
-      <div className="flex items-start gap-3">
-        <CalendarClock className="mt-0.5 size-5 shrink-0" aria-hidden />
-        <div className="flex-1">
-          <h2 className="font-heading text-lg font-bold font-stretch-94%">Créneau de livraison</h2>
-          {scheduledDate && current ? (
-            <p className="mt-1 text-sm text-muted-foreground">
-              <span className="first-letter:uppercase">{formatTrackingDay(scheduledDate)}</span>,{" "}
-              {current.label.toLowerCase()} ({current.hint})
+    <section className="rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5">
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/15">
+          <CalendarClock className="size-4" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xs text-muted-foreground">Créneau de livraison</h2>
+          {scheduledDate && current && (
+            <p className="font-medium">
+              <span className="inline-block first-letter:uppercase">
+                {formatTrackingDay(scheduledDate)}
+              </span>
+              , {current.label.toLowerCase()} ({current.hint})
             </p>
-          ) : null}
+          )}
         </div>
         {!editing && (
-          <Button variant="outline" onClick={() => setEditing(true)}>
+          <Button variant="outline" className="rounded-full" onClick={() => setEditing(true)}>
             Modifier
           </Button>
         )}
       </div>
 
       {editing && (
-        <div className="mt-5 space-y-4">
-          <div className="space-y-1.5">
-            <label htmlFor={dateId} className="text-sm font-medium">
-              Jour
-            </label>
-            <Input
-              id={dateId}
-              type="date"
-              min={todayIso()}
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
-              className="max-w-52"
-            />
-          </div>
-
-          <div
-            role="radiogroup"
-            aria-label="Moment de la journée"
-            className="grid grid-cols-3 gap-2"
-          >
+        <div className="mt-5 space-y-3">
+          <label htmlFor={dateId} className="block text-sm font-medium">
+            Jour
+          </label>
+          <Input
+            id={dateId}
+            type="date"
+            min={todayIso()}
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+            className="h-12 rounded-2xl"
+          />
+          <div role="radiogroup" aria-label="Moment de la journée" className="grid grid-cols-3 gap-2">
             {SLOT_OPTIONS.map((option) => {
               const selected = chosen === option.value;
               return (
@@ -83,35 +80,47 @@ export function SlotEditor({ token, scheduledDate, slot }: SlotEditorProps) {
                   aria-checked={selected}
                   onClick={() => setChosen(option.value)}
                   className={cn(
-                    "rounded-xl border p-3 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    selected ? "border-foreground bg-brand/20" : "hover:bg-muted/50",
+                    "rounded-2xl p-3 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                    selected ? "bg-brand text-brand-foreground" : "bg-muted/60 hover:bg-muted",
                   )}
                 >
-                  <span className="block text-sm font-medium">{option.label}</span>
-                  <span className="block text-xs text-muted-foreground">{option.hint}</span>
+                  <span className="block text-sm font-semibold">{option.label}</span>
+                  <span className="block text-xs opacity-70">{option.hint}</span>
                 </button>
               );
             })}
           </div>
 
           {change.error && (
-            <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+            <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
               {getErrorMessage(change.error)}
             </p>
           )}
 
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setEditing(false)} disabled={change.isPending}>
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              size="lg"
+              className="rounded-full"
+              onClick={() => setEditing(false)}
+              disabled={change.isPending}
+            >
               Annuler
             </Button>
-            <Button variant="brand" onClick={save} disabled={change.isPending || !date || !chosen}>
+            <Button
+              variant="brand"
+              size="lg"
+              className="flex-1 rounded-full"
+              onClick={save}
+              disabled={change.isPending || !date || !chosen}
+            >
               {change.isPending ? "Enregistrement…" : "Enregistrer le créneau"}
             </Button>
           </div>
         </div>
       )}
-      <p className="mt-4 text-xs text-muted-foreground">
-        Vous pouvez changer le créneau tant qu&apos;aucun livreur n&apos;est assigné.
+      <p className="mt-3 text-xs text-muted-foreground">
+        Vous pouvez changer le créneau tant qu’aucun livreur n’est assigné.
       </p>
     </section>
   );

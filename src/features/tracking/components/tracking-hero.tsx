@@ -1,42 +1,46 @@
-import { ArrowRight } from "lucide-react";
+import { Check, Package, TriangleAlert, Truck, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { STATUS_COPY } from "../copy";
 import type { TrackedDelivery } from "../types";
 
 export function TrackingHero({ delivery }: { delivery: TrackedDelivery }) {
-  const copy = STATUS_COPY[delivery.status];
-  const problem = delivery.status === "INCIDENT" || delivery.status === "CANCELLED";
+  const { status } = delivery;
+  const copy = STATUS_COPY[status];
+  const Icon =
+    status === "DELIVERED"
+      ? Check
+      : status === "CANCELLED"
+        ? X
+        : status === "INCIDENT"
+          ? TriangleAlert
+          : status === "IN_TRANSIT"
+            ? Truck
+            : Package;
+  const tone =
+    status === "DELIVERED"
+      ? "bg-success/15 text-success"
+      : status === "INCIDENT" || status === "CANCELLED"
+        ? "bg-destructive/10 text-destructive"
+        : "bg-brand/20 text-foreground";
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-sidebar p-6 text-sidebar-foreground sm:p-8">
-      <div
+    <section className="rounded-[2rem] bg-card px-6 py-8 text-center shadow-xl shadow-foreground/5">
+      <span
         aria-hidden
-        className="absolute inset-0 bg-[repeating-linear-gradient(120deg,transparent_0_40px,rgba(255,255,255,0.04)_40px_41px)]"
-      />
-      <div className="relative">
-        <p className="text-sm text-sidebar-foreground/70">
-          Bonjour {delivery.recipientName.split(" ")[0]}
-        </p>
-        <h1
-          className={cn(
-            "mt-2 font-heading text-3xl leading-tight font-extrabold tracking-tight font-stretch-94% sm:text-4xl",
-            problem && "text-sidebar-primary",
-          )}
-        >
-          {copy.title}
-        </h1>
-        <p className="mt-3 max-w-md text-sidebar-foreground/75">{copy.detail}</p>
-
-        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sidebar-foreground/70">
-          <span className="font-mono text-sidebar-foreground">{delivery.reference}</span>
-          <span aria-hidden>·</span>
-          <span className="inline-flex items-center gap-1.5">
-            {delivery.fromZone.name}
-            <ArrowRight className="size-3.5" aria-hidden />
-            {delivery.toZone.name}
-          </span>
-        </div>
-      </div>
+        className={cn("mx-auto flex size-20 items-center justify-center rounded-full", tone)}
+      >
+        <Icon className="size-9" />
+      </span>
+      <p className="mt-5 text-sm text-muted-foreground">
+        Bonjour {delivery.recipientName.split(" ")[0]}
+      </p>
+      <h1 className="mt-1 font-heading text-2xl font-bold leading-tight">{copy.title}</h1>
+      <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">{copy.detail}</p>
+      <p className="mt-5 text-sm font-medium">
+        {delivery.fromZone.name} <span className="text-muted-foreground">vers</span>{" "}
+        {delivery.toZone.name}
+      </p>
+      <p className="text-xs text-muted-foreground">{delivery.reference}</p>
     </section>
   );
 }

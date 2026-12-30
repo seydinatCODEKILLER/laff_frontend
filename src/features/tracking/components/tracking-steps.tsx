@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PROGRESS_STEPS, progressIndex } from "../copy";
 import type { TrackedDelivery } from "../types";
@@ -8,50 +7,29 @@ export function TrackingSteps({ delivery }: { delivery: TrackedDelivery }) {
   const stopped = delivery.status === "INCIDENT" || delivery.status === "CANCELLED";
 
   return (
-    <ol
-      aria-label="Progression de la livraison"
-      className="grid grid-cols-5 gap-1 rounded-2xl bg-card p-5 ring-1 ring-foreground/10"
-    >
-      {PROGRESS_STEPS.map((step, index) => {
-        const done = index < current || (index === current && delivery.status === "DELIVERED");
-        const active = index === current && !done;
-        return (
+    <div className="rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5">
+      <ol aria-label="Progression de la livraison" className="flex gap-1.5">
+        {PROGRESS_STEPS.map((step, index) => (
           <li
             key={step.label}
-            aria-current={active ? "step" : undefined}
-            className="relative flex flex-col items-center gap-2 text-center"
-          >
-            {index > 0 && (
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute top-4 right-1/2 h-0.5 w-full -translate-y-1/2",
-                  index <= current ? "bg-brand" : "bg-border",
-                )}
-              />
+            aria-current={index === current ? "step" : undefined}
+            className={cn(
+              "h-2 flex-1 rounded-full",
+              index > current ? "bg-muted" : stopped ? "bg-destructive/50" : "bg-brand",
             )}
-            <span
-              className={cn(
-                "relative flex size-8 items-center justify-center rounded-full text-xs font-bold",
-                done && "bg-brand text-brand-foreground",
-                active && !stopped && "bg-brand text-brand-foreground ring-4 ring-brand/30",
-                active && stopped && "bg-muted text-muted-foreground ring-4 ring-muted",
-                !done && !active && "bg-muted text-muted-foreground",
-              )}
-            >
-              {done ? <Check className="size-4" aria-hidden /> : index + 1}
-            </span>
-            <span
-              className={cn(
-                "text-[11px] leading-tight sm:text-xs",
-                done || active ? "font-medium text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {step.label}
-            </span>
+          >
+            <span className="sr-only">{step.label}</span>
           </li>
-        );
-      })}
-    </ol>
+        ))}
+      </ol>
+      {PROGRESS_STEPS[current] && (
+        <div className="mt-3 flex justify-between gap-3 text-sm">
+          <p className="font-semibold">{PROGRESS_STEPS[current].label}</p>
+          <p className="text-muted-foreground">
+            Étape {current + 1} sur {PROGRESS_STEPS.length}
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
