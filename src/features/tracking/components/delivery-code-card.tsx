@@ -2,22 +2,23 @@ import { KeyRound } from "lucide-react";
 
 export function DeliveryCodeCard({ code }: { code: string }) {
   return (
-    <section className="rounded-3xl bg-brand p-6 text-center text-brand-foreground">
-      <p className="flex items-center justify-center gap-2 text-sm font-medium">
+    <section className="rounded-3xl bg-brand p-5 text-brand-foreground">
+      <p className="flex items-center gap-2 text-sm font-medium">
         <KeyRound className="size-4" aria-hidden />
         Votre code de réception
       </p>
-      <p role="img" aria-label={`Code ${code.split("").join(" ")}`} className="mt-4 flex justify-center gap-2">
-        {code.split("").map((digit, index) => (
+      <p className="sr-only">Code {code.split("").join(" ")}</p>
+      <div aria-hidden className="mt-3 flex gap-2">
+        {code.split("").map((char, index) => (
           <span
             key={index}
-            className="flex h-16 w-14 items-center justify-center rounded-2xl bg-card font-mono text-3xl font-bold text-card-foreground"
+            className="flex h-16 max-w-14 flex-1 items-center justify-center rounded-2xl bg-card font-mono text-4xl font-bold text-card-foreground"
           >
-            {digit}
+            {char}
           </span>
         ))}
-      </p>
-      <p className="mt-4 text-sm">
+      </div>
+      <p className="mt-3 text-sm">
         Donnez ce code au livreur uniquement quand vous avez votre colis en main. Sans lui, la
         livraison ne peut pas être validée.
       </p>
