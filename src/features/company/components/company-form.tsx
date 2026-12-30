@@ -49,6 +49,7 @@ export function CompanyForm({ company }: CompanyFormProps) {
           value={name}
           onChange={(event) => setName(event.target.value)}
           aria-invalid={touched && !!nameError}
+          placeholder="Nom de la société"
         />
         {touched && nameError && <p className="text-sm text-destructive">{nameError}</p>}
       </div>
