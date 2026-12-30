@@ -12,36 +12,30 @@ export function CompanyCard({ company }: { company: { name: string; phone: strin
   const leave = useLeaveCompany();
 
   return (
-    <section className="rounded-[2rem] bg-sidebar p-6 text-sidebar-foreground">
-      <div className="flex items-center gap-4">
-        <span
-          aria-hidden
-          className="flex size-14 shrink-0 items-center justify-center rounded-full bg-sidebar-primary font-heading text-xl font-bold text-sidebar-primary-foreground"
-        >
-          {company.name.charAt(0).toUpperCase()}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-sidebar-foreground/60">Vous travaillez pour</p>
-          <p className="truncate font-heading text-xl font-bold">{company.name}</p>
-        </div>
-      </div>
+    <section className="rounded-3xl bg-sidebar p-6 text-center text-sidebar-foreground">
+      <span
+        aria-hidden
+        className="mx-auto flex size-20 items-center justify-center rounded-full bg-sidebar-primary font-heading text-3xl font-bold text-sidebar-primary-foreground ring-8 ring-sidebar-foreground/5"
+      >
+        {company.name.charAt(0).toUpperCase()}
+      </span>
+      <p className="mt-5 text-sm text-sidebar-foreground/60">Vous travaillez pour</p>
+      <p className="wrap-break-word font-heading text-2xl font-bold">{company.name}</p>
 
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <a
-          href={`tel:${company.phone}`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-sidebar-foreground/10 px-4 text-sm font-medium outline-none hover:bg-sidebar-foreground/15 focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Phone className="size-4" aria-hidden />
-          {company.phone}
-        </a>
-        <Button
-          variant="ghost"
-          className="rounded-full text-sidebar-foreground/70 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
-          onClick={() => setOpen(true)}
-        >
-          Quitter
-        </Button>
-      </div>
+      <a
+        href={`tel:${company.phone}`}
+        className="mt-5 flex min-h-11 items-center justify-center gap-2 rounded-full bg-sidebar-foreground/10 px-4 text-sm font-medium outline-none hover:bg-sidebar-foreground/15 focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Phone className="size-4" aria-hidden />
+        {company.phone}
+      </a>
+      <Button
+        variant="ghost"
+        className="mt-2 w-full rounded-full text-sidebar-foreground/60 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
+        onClick={() => setOpen(true)}
+      >
+        Quitter la société
+      </Button>
 
       {leave.error && !open && (
         <p role="alert" className="mt-3 text-sm text-destructive">

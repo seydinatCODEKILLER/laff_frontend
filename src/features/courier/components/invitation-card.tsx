@@ -21,21 +21,26 @@ export function InvitationCard({
   const error = accept.error ?? decline.error;
 
   return (
-    <article className="rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5 sm:p-6">
-      <div className="flex items-center gap-4">
+    <article className="rounded-3xl bg-card p-4 shadow-sm shadow-foreground/5 sm:p-5">
+      <div className="flex items-start gap-4">
         <span
           aria-hidden
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand/15 font-heading text-lg font-bold"
+          className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand/15 font-heading text-2xl font-bold"
         >
           {company.name.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-heading text-lg font-bold">{company.name}</p>
-          <p className="text-sm text-muted-foreground">{company.phone}</p>
-          <p className="text-xs text-muted-foreground">
-            Invitation du {formatDay(invitation.createdAt)}
-          </p>
+          <a
+            href={`tel:${company.phone}`}
+            className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+          >
+            {company.phone}
+          </a>
         </div>
+        <p className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+          {formatDay(invitation.createdAt)}
+        </p>
       </div>
 
       {error && (
@@ -44,16 +49,15 @@ export function InvitationCard({
         </p>
       )}
 
-      {!canJoin && (
-        <p className="mt-4 rounded-2xl bg-muted/50 p-3 text-sm text-muted-foreground">
-          Quittez votre société actuelle pour accepter.
-        </p>
-      )}
-
-      <div className="mt-5 flex gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-foreground/5 pt-4">
+        {!canJoin && (
+          <p className="mr-auto text-sm text-muted-foreground">
+            Quittez votre société actuelle pour accepter.
+          </p>
+        )}
         <Button
           variant="ghost"
-          size="xl"
+          size="lg"
           className="rounded-full"
           disabled={busy}
           onClick={() => decline.mutate(company.id)}
@@ -62,8 +66,8 @@ export function InvitationCard({
         </Button>
         <Button
           variant="brand"
-          size="xl"
-          className="flex-1 rounded-full"
+          size="lg"
+          className="rounded-full px-8"
           disabled={busy || !canJoin}
           onClick={() => accept.mutate(company.id)}
         >
