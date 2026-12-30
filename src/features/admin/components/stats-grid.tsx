@@ -1,0 +1,42 @@
+import { formatAmount, formatDuration, formatPercent } from "../format";
+import type { PlatformStats } from "../types";
+
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="mt-1 font-heading text-2xl font-bold font-stretch-94%">{value}</dd>
+      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+    </div>
+  );
+}
+
+export function StatsGrid({ stats }: { stats: PlatformStats }) {
+    const scope = stats.range ? "sur la période" : "depuis le début";
+  return (
+    <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+      <Stat
+        label="Livraisons réussies"
+        value={formatPercent(stats.successRate)}
+        hint={`Parmi les livraisons terminées ${scope}`} 
+      />
+      <Stat
+        label="Annulations"
+        value={formatPercent(stats.cancellationRate)}
+        hint={`Parmi les livraisons créées ${scope}`}
+      />
+      <Stat label="Prix moyen" value={formatAmount(stats.averagePrice)} hint="Livraisons livrées" />
+      <Stat
+        label="Durée moyenne"
+        value={formatDuration(stats.averageDeliveryMinutes)}
+        hint={`Livraisons créées ${scope} et livrées`}
+      />
+      <Stat
+        label="Livreurs en ligne"
+        value={String(stats.availableCouriers)}
+        hint="Validés et disponibles maintenant" 
+      />
+      <Stat label="Sociétés validées" value={String(stats.approvedCompanies)} />
+    </dl>
+  );
+}
