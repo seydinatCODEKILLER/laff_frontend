@@ -25,16 +25,23 @@ export default async function CompanyDeliveriesPage({
 
   if (deliveries.length === 0) {
     return (
-      <EmptyState
-        icon={Package}
-        title="Aucune livraison pour le moment"
-        description="Les livraisons que vous acceptez apparaissent ici avec le livreur affecté."
-      />
+      <div className="rounded-2xl bg-card p-6 shadow-sm shadow-foreground/5">
+        <EmptyState
+          icon={Package}
+          title="Aucune livraison pour le moment"
+          description="Les livraisons que vous acceptez apparaissent ici avec le livreur affecté."
+        />
+      </div>
     );
   }
+
   return (
-    <>
-      <ul className="space-y-3">
+    <section className="space-y-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-heading text-lg font-bold">Livraisons ({deliveries.length})</h2>
+        <p className="text-xs text-muted-foreground">Les 100 plus récentes sont affichées.</p>
+      </div>
+      <ul className="divide-y divide-foreground/5 rounded-2xl bg-card px-4 shadow-sm shadow-foreground/5 sm:px-5">
         {deliveries.map((delivery) => (
           <li key={delivery.id}>
             <CompanyDeliveryRow
@@ -47,7 +54,6 @@ export default async function CompanyDeliveriesPage({
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-xs text-muted-foreground">Les 100 plus récentes sont affichées.</p>
-    </>
+    </section>
   );
 }

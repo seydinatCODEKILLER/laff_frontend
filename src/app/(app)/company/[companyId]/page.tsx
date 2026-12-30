@@ -15,28 +15,37 @@ export default async function CompanyProposalsPage({
   const { companyId } = await params;
   const [proposals, team] = await Promise.all([getCompanyProposals(companyId), getTeam(companyId)]);
   const couriers = team.filter((courier) => courier.status === "APPROVED");
+  const count = proposals.length;
 
-  if (proposals.length === 0) {
+  if (count === 0) {
     return (
-      <EmptyState
-        icon={Inbox}
-        title="Aucune proposition pour le moment"
-        description="Quand LAFF vous confie une livraison, elle apparaît ici. Vous avez 30 minutes pour choisir le livreur."
-      />
+      <div className="rounded-3xl bg-card p-6 shadow-sm shadow-foreground/5">
+        <EmptyState
+          icon={Inbox}
+          title="Aucune proposition pour le moment"
+          description="Quand LAFF vous confie une livraison, elle apparaît ici. Vous avez 30 minutes pour choisir le livreur."
+        />
+      </div>
     );
   }
+
   return (
-    <ul className="space-y-4">
-      {proposals.map((proposal) => (
-        <li key={proposal.id}>
-          <CompanyProposalCard
-            companyId={companyId}
-            proposal={proposal}
-            couriers={couriers}
-            teamHref={`${ROUTES.company}/${companyId}/team`}
-          />
-        </li>
-      ))}
-    </ul>
+    <section className="space-y-4">
+      <h2 className="font-heading text-lg font-bold">
+        {count} proposition{count > 1 ? "s" : ""} à affecter
+      </h2>
+      <ul className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {proposals.map((proposal) => (
+          <li key={proposal.id}>
+            <CompanyProposalCard
+              companyId={companyId}
+              proposal={proposal}
+              couriers={couriers}
+              teamHref={`${ROUTES.company}/${companyId}/team`}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

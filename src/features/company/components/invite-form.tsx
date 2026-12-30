@@ -39,31 +39,34 @@ export function InviteForm({ companyId }: { companyId: string }) {
     <form
       onSubmit={submit}
       noValidate
-      className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6"
+      className="rounded-2xl bg-card p-5 shadow-sm shadow-foreground/5"
     >
-      <label htmlFor={id} className="font-heading text-lg font-bold font-stretch-94%">
+      <label htmlFor={id} className="font-heading text-lg font-bold">
         Inviter un livreur
       </label>
       <p className="mt-1 text-sm text-muted-foreground">
-        Entrez le numéro avec lequel il s&apos;est inscrit sur LAFF. Il verra votre invitation dans
-        son espace livreur.
+        Entrez le numéro avec lequel il s’est inscrit sur LAFF.
       </p>
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-        <Input
-          id={id}
-          type="tel"
-          inputMode="tel"
-          placeholder="+221771234567"
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          aria-invalid={invalid}
-          className="sm:max-w-xs"
-        />
-        <Button type="submit" variant="brand" disabled={invite.isPending}>
-          <Send className="size-4" aria-hidden />
-          {invite.isPending ? "Envoi…" : "Inviter"}
-        </Button>
-      </div>
+      <Input
+        id={id}
+        type="tel"
+        inputMode="tel"
+        placeholder="+221771234567"
+        value={phone}
+        onChange={(event) => setPhone(event.target.value)}
+        aria-invalid={invalid}
+        className="mt-4 h-11 rounded-xl"
+      />
+      <Button
+        type="submit"
+        variant="brand"
+        size="lg"
+        className="mt-2 w-full rounded-full"
+        disabled={invite.isPending}
+      >
+        <Send className="size-4" aria-hidden />
+        {invite.isPending ? "Envoi…" : "Inviter"}
+      </Button>
       {invalid && (
         <p role="alert" className="mt-2 text-sm text-destructive">
           Numéro au format +221 suivi de 9 chiffres.

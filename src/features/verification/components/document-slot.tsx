@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Eye, FileText } from "lucide-react";
+import { Check, Eye, FileUp, Upload } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -66,23 +66,25 @@ export function DocumentSlot({
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
       className={cn(
-        "flex flex-wrap items-center gap-4 rounded-2xl border p-4 transition-colors",
-        sentAt ? "bg-card" : "border-dashed bg-muted/30",
+        "flex flex-wrap items-center gap-3 rounded-2xl border-2 p-4 transition-colors",
+        sentAt
+          ? "border-transparent bg-card shadow-sm shadow-foreground/5"
+          : "border-dashed border-foreground/10",
         dragging && "border-brand bg-brand/10",
       )}
     >
       <span
-        aria-hidden="true"
+        aria-hidden
         className={cn(
-          "flex size-11 shrink-0 items-center justify-center rounded-xl",
-          sentAt ? "bg-success/15 text-success" : "bg-brand/15",
+          "flex size-11 shrink-0 items-center justify-center rounded-full",
+          sentAt ? "bg-success/10 text-success" : "bg-brand/15 text-brand",
         )}
       >
-        {sentAt ? <CircleCheck className="size-5" /> : <FileText className="size-5" />}
+        {sentAt ? <Check className="size-5" /> : <FileUp className="size-5" />}
       </span>
 
       <div className="min-w-0 flex-1 basis-48">
-        <p className="font-medium">{title}</p>
+        <p className="font-semibold">{title}</p>
         <p className="text-sm text-muted-foreground">
           {sentAt ? `Envoyé le ${formatDocumentDate(sentAt)}` : description}
         </p>
@@ -102,19 +104,27 @@ export function DocumentSlot({
         aria-label={title}
         onChange={onChange}
       />
-      <div className="flex gap-2">
+      <div className="ml-auto flex gap-2">
         {sentAt && onView && (
-          <Button type="button" variant="ghost" disabled={viewing} onClick={onView}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="rounded-full"
+            disabled={viewing}
+            onClick={onView}
+          >
             <Eye aria-hidden />
             {viewing ? "Ouverture…" : "Voir"}
           </Button>
         )}
         <Button
           type="button"
-          variant={sentAt ? "outline" : "default"}
+          variant={sentAt ? "outline" : "brand"}
+          className="rounded-full"
           disabled={locked}
           onClick={() => inputRef.current?.click()}
         >
+          {!sentAt && <Upload aria-hidden />}
           {pending ? "Envoi…" : sentAt ? "Remplacer" : "Envoyer"}
         </Button>
       </div>

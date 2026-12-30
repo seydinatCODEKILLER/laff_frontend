@@ -1,5 +1,6 @@
 "use client";
 
+import { Building2, Phone } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,10 @@ interface CompanyFormProps {
   /** Absent à la création */
   company?: { id: string; name: string; phone: string };
 }
+
+const INPUT =
+  "h-13 rounded-2xl border-transparent bg-muted/60 pl-11 shadow-none focus-visible:bg-card";
+const ICON = "pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground";
 
 export function CompanyForm({ company }: CompanyFormProps) {
   const [name, setName] = useState(company?.name ?? "");
@@ -44,13 +49,17 @@ export function CompanyForm({ company }: CompanyFormProps) {
         <label htmlFor={nameId} className="text-sm font-medium">
           Nom de la société
         </label>
-        <Input
-          id={nameId}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          aria-invalid={touched && !!nameError}
-          placeholder="Nom de la société"
-        />
+        <div className="relative">
+          <Building2 className={ICON} aria-hidden />
+          <Input
+            id={nameId}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            aria-invalid={touched && !!nameError}
+            placeholder="Nom de la société"
+            className={INPUT}
+          />
+        </div>
         {touched && nameError && <p className="text-sm text-destructive">{nameError}</p>}
       </div>
 
@@ -58,30 +67,40 @@ export function CompanyForm({ company }: CompanyFormProps) {
         <label htmlFor={phoneId} className="text-sm font-medium">
           Téléphone
         </label>
-        <Input
-          id={phoneId}
-          type="tel"
-          inputMode="tel"
-          placeholder="+221771234567"
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          aria-invalid={touched && !!phoneError}
-        />
+        <div className="relative">
+          <Phone className={ICON} aria-hidden />
+          <Input
+            id={phoneId}
+            type="tel"
+            inputMode="tel"
+            placeholder="+221771234567"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            aria-invalid={touched && !!phoneError}
+            className={INPUT}
+          />
+        </div>
         {touched && phoneError && <p className="text-sm text-destructive">{phoneError}</p>}
       </div>
 
       {mutation.error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
           {getErrorMessage(mutation.error)}
         </p>
       )}
       {update.isSuccess && !changed && (
-        <p role="status" className="text-sm text-success">
+        <p role="status" className="rounded-xl bg-success/10 p-3 text-sm text-success">
           Informations enregistrées.
         </p>
       )}
 
-      <Button type="submit" variant="brand" size="lg" disabled={mutation.isPending || !changed}>
+      <Button
+        type="submit"
+        variant="brand"
+        size="lg"
+        className="h-12 w-full rounded-xl"
+        disabled={mutation.isPending || !changed}
+      >
         {mutation.isPending ? "Enregistrement…" : company ? "Enregistrer" : "Créer la société"}
       </Button>
     </form>
