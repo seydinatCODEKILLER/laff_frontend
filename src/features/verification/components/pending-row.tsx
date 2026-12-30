@@ -1,4 +1,4 @@
-import { ChevronRight, Clock } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
@@ -12,84 +12,36 @@ import {
 import type { PendingPartner } from "../types";
 import { PartnerTile } from "./partner-tile";
 
-const STYLE: Record<
-  WaitLevel,
-  { accent: string; chip: string; dot: string }
-> = {
-  fresh: {
-    accent: "bg-success",
-    chip: "bg-success/10 text-success ring-success/20",
-    dot: "bg-success",
-  },
-  waiting: {
-    accent: "bg-brand",
-    chip: "bg-brand/15 text-brand ring-brand/30",
-    dot: "bg-brand",
-  },
-  late: {
-    accent: "bg-destructive",
-    chip: "bg-destructive/10 text-destructive ring-destructive/20",
-    dot: "bg-destructive",
-  },
+const CHIP: Record<WaitLevel, string> = {
+  fresh: "bg-success/10 text-success",
+  waiting: "bg-brand/15 text-brand",
+  late: "bg-destructive/10 text-destructive",
 };
 
 export function PendingRow({ partner }: { partner: PendingPartner }) {
-  const level = waitLevel(partner.createdAt);
-  const s = STYLE[level];
-
   return (
     <Link
       href={verificationPaths.review(partner.type, partner.id)}
-      className={cn(
-        "group relative flex items-center gap-3 rounded-2xl border bg-card p-4 pl-5 transition-all outline-none",
-        "border-foreground/10 hover:border-brand/40 hover:shadow-md hover:shadow-foreground/5",
-        "focus-visible:border-brand/40 focus-visible:ring-2 focus-visible:ring-ring",
-      )}
+      className="flex items-center gap-3 p-4 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-5"
     >
-      {/* Barre d'urgence verticale */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute top-1/2 left-0 h-8 w-1 -translate-y-1/2 rounded-r-full",
-          s.accent,
-        )}
-      />
-
-      <PartnerTile type={partner.type} className="size-11 [&>svg]:size-5" />
-
+      <PartnerTile type={partner.type} className="size-11" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold tracking-tight">
-          {partner.name}
-        </p>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+        <p className="truncate font-semibold">{partner.name}</p>
+        <p className="truncate text-sm text-muted-foreground">
           {PARTNER_LABELS[partner.type].singular}
-          <span className="mx-1.5 text-muted-foreground/40">·</span>
-          {partner.phone}
-          {partner.vehicle && (
-            <>
-              <span className="mx-1.5 text-muted-foreground/40">·</span>
-              {VEHICLE_LABELS[partner.vehicle]}
-            </>
-          )}
+          {partner.vehicle && `, ${VEHICLE_LABELS[partner.vehicle]}`}
         </p>
+        <p className="truncate text-xs text-muted-foreground">{partner.phone}</p>
       </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ring-1",
-            s.chip,
-          )}
-        >
-          <span aria-hidden className={cn("size-1.5 rounded-full", s.dot)} />
-          <Clock className="hidden size-3 sm:inline" aria-hidden />
-          {ageLabel(partner.createdAt)}
-        </span>
-        <ChevronRight
-          aria-hidden
-          className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block"
-        />
-      </div>
+      <span
+        className={cn(
+          "shrink-0 rounded-full px-2.5 py-1 text-xs font-medium",
+          CHIP[waitLevel(partner.createdAt)],
+        )}
+      >
+        {ageLabel(partner.createdAt)}
+      </span>
+      <ChevronRight aria-hidden className="hidden size-4 text-muted-foreground sm:block" />
     </Link>
   );
 }

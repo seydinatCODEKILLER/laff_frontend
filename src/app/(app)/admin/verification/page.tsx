@@ -24,7 +24,7 @@ export default async function VerificationQueuePage({
   const shown = active ? pending.filter((partner) => partner.type === active) : pending;
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
         title="Validations"
         description={
@@ -34,25 +34,26 @@ export default async function VerificationQueuePage({
         }
       />
 
-      {pending.length === 0 ? (
-        <EmptyState
-          icon={PartyPopper}
-          title="Tout est à jour"
-          description="Les nouvelles boutiques, livreurs et sociétés apparaîtront ici dès qu'ils enverront leurs documents."
-        />
+      {pending.length > 0 && <TypeFilter active={active} counts={counts} />}
+
+      {shown.length > 0 ? (
+        <PendingList partners={shown} />
       ) : (
-        <>
-          <TypeFilter active={active} counts={counts} />
-          {shown.length === 0 ? (
+        <div className="rounded-3xl bg-card p-6 shadow-sm shadow-foreground/5">
+          {pending.length === 0 ? (
+            <EmptyState
+              icon={PartyPopper}
+              title="Tout est à jour"
+              description="Les nouvelles boutiques, livreurs et sociétés apparaîtront ici dès qu'ils enverront leurs documents."
+            />
+          ) : (
             <EmptyState
               icon={ShieldCheck}
               title="Aucun dossier de ce type"
               description="Choisissez un autre type, ou revenez à tous les dossiers."
             />
-          ) : (
-            <PendingList partners={shown} />
           )}
-        </>
+        </div>
       )}
     </div>
   );
