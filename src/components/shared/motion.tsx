@@ -10,10 +10,18 @@ import {
 } from "framer-motion";
 import { useEffect } from "react";
 
-export function AnimatedNumber({ value }: { value: number }) {
+const formatCount = (value: number) => value.toLocaleString("fr-FR");
+
+export function AnimatedNumber({
+  value,
+  format = formatCount,
+}: {
+  value: number;
+  format?: (value: number) => string;
+}) {
   const reduce = useReducedMotion();
   const current = useMotionValue(value);
-  const text = useTransform(current, (v) => Math.round(v).toLocaleString("fr-FR"));
+  const text = useTransform(current, (v) => format(Math.round(v)));
 
   useEffect(() => {
     if (reduce) {

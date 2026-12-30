@@ -10,6 +10,7 @@ import { getZones } from "@/features/pricing/server";
 import { VEHICLE_LABELS } from "@/features/verification/labels";
 import { ROUTES } from "@/config/routes";
 import { cn } from "@/lib/utils";
+import { AnimatedNumber } from "@/components/shared/motion";
 
 export const metadata: Metadata = { title: "Espace livreur" };
 
@@ -34,30 +35,31 @@ function Tile({
   return (
     <Link
       href={href}
-      className="group flex flex-col gap-5 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5 outline-none transition-shadow hover:shadow-lg hover:shadow-foreground/5 focus-visible:ring-2 focus-visible:ring-ring"
+      className="group relative flex min-h-40 flex-col justify-between overflow-hidden rounded-3xl bg-card p-5 ring-1 ring-foreground/10 transition-transform outline-none hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transform-none"
     >
+      <Icon aria-hidden className="absolute -right-5 -bottom-5 size-28 opacity-[0.06]" />
       <div className="flex items-center justify-between">
         <span
           aria-hidden
-          className={cn("flex size-11 items-center justify-center rounded-full", TONES[tone])}
+          className={cn("flex size-11 items-center justify-center rounded-2xl", TONES[tone])}
         >
           <Icon className="size-5" />
         </span>
         <ArrowUpRight
           aria-hidden
-          className="size-4 text-muted-foreground/50 transition-colors group-hover:text-foreground"
+          className="size-4 text-muted-foreground group-hover:text-foreground"
         />
       </div>
       <div>
         <span
           className={cn(
-            "font-heading text-4xl font-bold leading-none tabular-nums",
+            "font-heading text-4xl leading-none font-extrabold tabular-nums",
             count === 0 && "text-muted-foreground/50",
           )}
         >
-          {count}
+          <AnimatedNumber value={count} />
         </span>
-        <span className="mt-2 block text-sm leading-snug text-muted-foreground">{label}</span>
+        <span className="mt-2 block text-sm text-muted-foreground">{label}</span>
       </div>
     </Link>
   );
@@ -85,7 +87,7 @@ export default async function CourierHomePage() {
       {pending && (
         <Link
           href={`${ROUTES.courier}/documents`}
-          className="flex items-center gap-4 rounded-3xl bg-amber-500/10 p-5 outline-none transition-colors hover:bg-amber-500/15 focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex items-center gap-4 rounded-3xl bg-amber-500/10 p-5 transition-colors outline-none hover:bg-amber-500/15 focus-visible:ring-2 focus-visible:ring-ring"
         >
           <FileCheck aria-hidden className="size-6 shrink-0 text-amber-700 dark:text-amber-400" />
           <div className="min-w-0 flex-1">

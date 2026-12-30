@@ -1,4 +1,3 @@
-// src/features/courier/components/zones-card.tsx
 "use client";
 
 import { Check, Plus } from "lucide-react";
@@ -7,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import { useSetZones } from "../queries";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 
 interface ZonesCardProps {
   zones: { id: string; name: string }[];
@@ -36,7 +36,7 @@ export function ZonesCard({ zones, selectedIds }: ZonesCardProps) {
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-heading text-lg font-bold">Mes zones de collecte</h2>
         {zones.length > 0 && (
-          <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
             {selected.size} sur {zones.length}
           </span>
         )}
@@ -56,20 +56,23 @@ export function ZonesCard({ zones, selectedIds }: ZonesCardProps) {
             const Icon = on ? Check : Plus;
             return (
               <li key={zone.id}>
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle(zone.id)}
-                  className={cn(
-                    "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                    on
-                      ? "bg-brand text-brand-foreground"
-                      : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  <Icon aria-hidden className="size-4" />
-                  {zone.name}
-                </button>
+                <MotionConfig reducedMotion="user">
+                  <motion.button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggle(zone.id)}
+                    whileTap={{ scale: 0.92 }}
+                    className={cn(
+                      "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      on
+                        ? "border-brand bg-brand text-brand-foreground"
+                        : "border-dashed text-muted-foreground hover:border-brand hover:text-foreground",
+                    )}
+                  >
+                    <Icon aria-hidden className="size-4" />
+                    {zone.name}
+                  </motion.button>
+                </MotionConfig>
               </li>
             );
           })}
@@ -86,24 +89,33 @@ export function ZonesCard({ zones, selectedIds }: ZonesCardProps) {
         <p className="mt-4 text-sm text-muted-foreground">Choisissez au moins une zone.</p>
       )}
 
-      {dirty && (
-        <div className="mt-5 flex gap-2">
-          <Button
-            variant="brand"
-            size="lg"
-            className="flex-1 rounded-full"
-            disabled={save.isPending}
-            onClick={() => save.mutate([...selected])}
-          >
-            {save.isPending ? "Enregistrement…" : "Enregistrer mes zones"}
-          </Button>
-          {!save.isPending && (
-            <Button variant="ghost" size="lg" className="rounded-full" onClick={reset}>
-              Annuler
-            </Button>
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence>
+          {dirty && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              className="mt-5 flex gap-2"
+            >
+              <Button
+                variant="brand"
+                size="lg"
+                className="flex-1 rounded-full"
+                disabled={save.isPending || selected.size === 0}
+                onClick={() => save.mutate([...selected])}
+              >
+                {save.isPending ? "Enregistrement…" : "Enregistrer mes zones"}
+              </Button>
+              {!save.isPending && (
+                <Button variant="ghost" size="lg" className="rounded-full" onClick={reset}>
+                  Annuler
+                </Button>
+              )}
+            </motion.div>
           )}
-        </div>
-      )}
+        </AnimatePresence>
+      </MotionConfig>
     </section>
   );
 }

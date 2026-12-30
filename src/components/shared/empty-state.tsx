@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { EmptyIllustration } from "./empty-illustration";
 
 interface EmptyStateProps {
   title: string;
@@ -9,15 +10,11 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, description, action, icon: Icon }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed bg-muted/30 p-10 text-center">
-      {Icon && (
-        <span className="mb-1 flex size-12 items-center justify-center rounded-2xl bg-brand/15">
-          <Icon className="size-5" aria-hidden />
-        </span>
-      )}
-      <p className="font-medium">{title}</p>
-      {description && <p className="max-w-md text-sm text-muted-foreground">{description}</p>}
-      {action && <div className="mt-2">{action}</div>}
+    <div className="flex flex-col items-center rounded-3xl border border-dashed px-6 py-10 text-center">
+      <EmptyIllustration>{Icon && <Icon className="size-5" aria-hidden />}</EmptyIllustration>
+      <p className="mt-4 font-heading text-lg font-bold">{title}</p>
+      {description && <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
