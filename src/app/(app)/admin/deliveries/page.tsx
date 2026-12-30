@@ -1,4 +1,3 @@
-// src/app/(app)/admin/deliveries/page.tsx
 import { Package } from "lucide-react";
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/shared/empty-state";

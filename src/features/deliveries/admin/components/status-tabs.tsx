@@ -1,4 +1,3 @@
-// src/features/deliveries/admin/components/status-tabs.tsx
 import Link from "next/link";
 import { ROUTES } from "@/config/routes";
 import { cn } from "@/lib/utils";

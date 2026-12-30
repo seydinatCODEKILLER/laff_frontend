@@ -1,5 +1,4 @@
-// src/features/deliveries/admin/components/delivery-row.tsx
-import { ArrowRight, Clock, Zap } from "lucide-react";
+import { ArrowRight, Clock, Lock, MapPin, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { assignableFrom } from "../assignable";
 import { AssignButton } from "./assign-button";
@@ -21,91 +20,93 @@ export function AdminDeliveryRow({
   const isConfirmed = delivery.status === "CONFIRMED";
   const urgent = isConfirmed && !waitsUntil;
 
-  const modeLabel =
-    economy && delivery.scheduledDate && delivery.slot
+  const modeLabel = !economy
+    ? "Rapide"
+    : delivery.scheduledDate && delivery.slot
       ? `Économique · ${formatDay(delivery.scheduledDate)}, ${SLOT_LABELS[delivery.slot].title.toLowerCase()}`
-      : economy
-        ? "Économique"
-        : "Rapide";
+      : "Économique";
+  const ModeIcon = economy ? Clock : Zap;
 
   return (
     <article
       className={cn(
-        "group relative flex flex-col gap-4 rounded-2xl bg-card p-4 ring-1 transition-all sm:flex-row sm:items-center sm:gap-5 sm:p-5",
+        "flex flex-col overflow-hidden rounded-2xl bg-card ring-1 transition-shadow md:flex-row",
         urgent
-          ? "ring-brand/40 hover:ring-brand/60 hover:shadow-md hover:shadow-brand/5"
-          : "ring-foreground/10 hover:ring-foreground/20 hover:shadow-sm",
+          ? "ring-brand/30 hover:shadow-lg hover:shadow-brand/10"
+          : "ring-foreground/10 hover:shadow-md",
       )}
     >
-      {urgent && (
-        <span
-          aria-hidden="true"
-          className="absolute top-1/2 left-0 h-10 w-1 -translate-y-1/2 rounded-r-full bg-brand"
-        />
-      )}
-
-      {/* Bloc principal */}
-      <div className="min-w-0 flex-1 space-y-2">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-          <span className="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-foreground">
+      {/* Informations */}
+      <div className="min-w-0 flex-1 space-y-3 p-4 md:p-5">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium">
             {delivery.reference}
           </span>
-          <span className="text-muted-foreground">{formatDateTime(delivery.createdAt)}</span>
-          <span className="text-muted-foreground/40" aria-hidden>
-            ·
+          <DeliveryStatusBadge status={delivery.status} />
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium",
+              economy ? "bg-muted text-muted-foreground" : "bg-brand/10 text-brand",
+            )}
+          >
+            <ModeIcon className="size-3" aria-hidden />
+            {modeLabel}
           </span>
-          <span className="inline-flex items-center gap-1 text-muted-foreground">
-            <span className="font-medium text-foreground">{from}</span>
-            <ArrowRight className="size-3 text-muted-foreground/60" aria-hidden />
-            <span className="font-medium text-foreground">{to}</span>
+          <span className="ml-auto text-muted-foreground">
+            {formatDateTime(delivery.createdAt)}
           </span>
         </div>
 
-        <p className="truncate text-[15px] font-medium">
-          {delivery.recipientName}
-          <span className="font-normal text-muted-foreground"> · {delivery.recipientPhone}</span>
-        </p>
-        <p className="truncate text-sm text-muted-foreground">{delivery.dropoffAddress}</p>
+        <div className="flex items-center gap-2 font-heading text-base font-semibold">
+          <span className="truncate">{from}</span>
+          <ArrowRight className="size-4 shrink-0 text-brand" aria-hidden />
+          <span className="sr-only">vers</span>
+          <span className="truncate">{to}</span>
+        </div>
 
-        <p className="inline-flex items-center gap-1.5 text-xs">
-          {economy ? (
-            <>
-              <Clock className="size-3.5 text-muted-foreground" aria-hidden />
-              <span className="text-muted-foreground">{modeLabel}</span>
-            </>
-          ) : (
-            <>
-              <Zap className="size-3.5 text-brand" aria-hidden />
-              <span className="font-medium text-foreground">{modeLabel}</span>
-            </>
-          )}
-        </p>
+        <div className="space-y-1 text-sm">
+          <p className="truncate font-medium">
+            {delivery.recipientName}
+            <span className="font-normal text-muted-foreground"> · {delivery.recipientPhone}</span>
+          </p>
+          <p className="flex items-center gap-1.5 text-muted-foreground">
+            <MapPin className="size-3.5 shrink-0" aria-hidden />
+            <span className="truncate">{delivery.dropoffAddress}</span>
+          </p>
+        </div>
       </div>
 
-      {/* Prix + statut */}
-      <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-2">
-        <p className="font-heading text-xl font-bold tracking-tight tabular-nums">
+      {/* Prix + action */}
+      <div
+        className={cn(
+          "flex shrink-0 items-center justify-between gap-4 border-t p-4 md:w-52 md:flex-col md:items-stretch md:justify-center md:border-t-0 md:border-l md:p-5",
+          urgent ? "bg-brand/5" : "bg-muted/30",
+        )}
+      >
+        <p className="font-heading text-xl font-bold tracking-tight tabular-nums md:text-center">
           {formatPrice(delivery.price)}
         </p>
-        <DeliveryStatusBadge status={delivery.status} />
-      </div>
 
-      {/* Action */}
-      {isConfirmed && (
-        <div className="sm:w-40 sm:shrink-0">
-          {waitsUntil ? (
-            <div className="inline-flex w-full items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground sm:justify-end">
-              <Clock className="size-3.5 shrink-0" aria-hidden />
-              <span>
-                Attribuable le{" "}
-                <strong className="font-medium text-foreground">{formatDay(waitsUntil)}</strong>
-              </span>
-            </div>
-          ) : (
-            <AssignButton deliveryId={delivery.id} reference={delivery.reference} zoneName={from} />
-          )}
-        </div>
-      )}
+        {isConfirmed && (
+          <div className="w-40 md:w-full">
+            {waitsUntil ? (
+              <div className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-1.5 text-xs text-muted-foreground">
+                <Lock className="size-3.5 shrink-0" aria-hidden />
+                <span>
+                  Attribuable le{" "}
+                  <strong className="font-medium text-foreground">{formatDay(waitsUntil)}</strong>
+                </span>
+              </div>
+            ) : (
+              <AssignButton
+                deliveryId={delivery.id}
+                reference={delivery.reference}
+                zoneName={from}
+              />
+            )}
+          </div>
+        )}
+      </div>
     </article>
   );
 }
