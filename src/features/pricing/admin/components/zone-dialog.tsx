@@ -20,6 +20,7 @@ import { asApiError } from "@/lib/api/errors";
 import { useCreateZone, useUpdateZone } from "../queries";
 import { zoneSchema, type ZoneValues } from "../schemas";
 import type { AdminZone } from "../types";
+import { MapPin } from "lucide-react";
 
 interface ZoneDialogProps {
   /** null pour créer une zone */
@@ -63,6 +64,9 @@ export function ZoneDialog({ zone, onClose }: ZoneDialogProps) {
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
       <DialogContent className="gap-5 p-6 sm:max-w-md">
         <DialogHeader className="gap-1">
+          <span className="mb-2 flex size-11 items-center justify-center rounded-xl bg-brand/15">
+            <MapPin className="size-5" aria-hidden />
+          </span>
           <DialogTitle className="text-lg font-semibold">
             {zone ? "Renommer la zone" : "Nouvelle zone"}
           </DialogTitle>

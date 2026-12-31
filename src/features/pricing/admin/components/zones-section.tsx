@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, MapPinned, Pencil, Plus, Power, Search } from "lucide-react";
+import { MapPin, MapPinned, Pencil, Plus, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +13,9 @@ import { cn } from "@/lib/utils";
 import { useUpdateZone } from "../queries";
 import type { AdminZone } from "../types";
 import { ZoneDialog } from "./zone-dialog";
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
+import { RoutePattern } from "@/features/shops/components/route-pattern";
+import { Switch } from "@/components/ui/switch";
 
 const normalize = (s: string) =>
   s
@@ -160,17 +163,23 @@ export function ZonesSection({ zones }: { zones: AdminZone[] }) {
                 </Button>
               </div>
             ) : (
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {filtered.map((zone) => (
-                  <ZoneCard
-                    key={zone.id}
-                    zone={zone}
-                    onRename={() => setDialog({ zone })}
-                    onToggle={() => (zone.isActive ? setToDisable(zone) : setActive(zone, true))}
-                    pending={update.isPending}
-                  />
-                ))}
-              </ul>
+              <MotionConfig reducedMotion="user">
+                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <AnimatePresence initial={false}>
+                    {filtered.map((zone) => (
+                      <ZoneCard
+                        key={zone.id}
+                        zone={zone}
+                        onRename={() => setDialog({ zone })}
+                        onToggle={() =>
+                          zone.isActive ? setToDisable(zone) : setActive(zone, true)
+                        }
+                        pending={update.isPending}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </ul>
+              </MotionConfig>
             )}
           </>
         )}
@@ -209,59 +218,69 @@ function ZoneCard({
   onToggle: () => void;
   pending: boolean;
 }) {
+  const reduceMotion = useReducedMotion();
+
   return (
-    <li
-      className={cn(
-        "group relative flex items-center gap-3 rounded-xl border p-3 transition-all",
-        zone.isActive
-          ? "border-foreground/10 bg-card hover:border-foreground/20 hover:shadow-sm"
-          : "border-transparent bg-muted/40 hover:bg-muted/60",
-      )}
+    <motion.li
+      layout
+      variants={{
+        hidden: { opacity: 0, scale: 0.95 },
+        rest: { opacity: 1, scale: 1, y: 0 },
+        active: { opacity: 1, scale: 1, y: -4 },
+      }}
+      initial="hidden"
+      animate="rest"
+      exit="hidden"
+      whileHover={reduceMotion ? undefined : "active"}
+      className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 transition-shadow hover:shadow-lg hover:shadow-foreground/10"
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors",
-          zone.isActive ? "bg-brand/15 text-brand" : "bg-muted text-muted-foreground",
-        )}
+      <div
+        className={cn("relative h-14 bg-secondary/60", !zone.isActive && "opacity-50 grayscale")}
       >
-        <MapPin className="size-5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium" title={zone.name}>
-          {zone.name}
-        </p>
-        <p
+        <RoutePattern
+          seed={String(zone.id)}
+          stops={zone.isActive ? 1 : 0}
+          className="absolute inset-0 size-full"
+        />
+      </div>
+
+      <div className="relative px-3 pb-3">
+        <span
+          aria-hidden
           className={cn(
-            "mt-0.5 inline-flex items-center gap-1.5 text-xs",
-            zone.isActive ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground",
+            "-mt-4 flex size-8 items-center justify-center rounded-xl ring-4 ring-card",
+            zone.isActive ? "bg-brand text-brand-foreground" : "bg-muted text-muted-foreground",
           )}
         >
-          <span
-            aria-hidden
-            className={cn(
-              "size-1.5 rounded-full",
-              zone.isActive ? "bg-emerald-500" : "bg-muted-foreground/50",
-            )}
+          <MapPin className="size-4" />
+        </span>
+
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <p className="truncate font-heading font-bold" title={zone.name}>
+            {zone.name}
+          </p>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Renommer ${zone.name}`}
+            onClick={onRename}
+          >
+            <Pencil aria-hidden />
+          </Button>
+        </div>
+
+        <div className="mt-1.5 flex items-center justify-between gap-2 border-t pt-2.5">
+          <span className="text-xs text-muted-foreground">
+            {zone.isActive ? "Active" : "Désactivée"}
+          </span>
+          <Switch
+            checked={zone.isActive}
+            disabled={pending}
+            onCheckedChange={onToggle}
+            aria-label={`Zone ${zone.name} active`}
           />
-          {zone.isActive ? "Active" : "Désactivée"}
-        </p>
+        </div>
       </div>
-      {/* Actions : visibles sur mobile, révélées au hover/focus sur desktop */}
-      <div className="flex shrink-0 gap-0.5 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
-        <Button variant="ghost" size="icon" aria-label={`Renommer ${zone.name}`} onClick={onRename}>
-          <Pencil aria-hidden />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={`${zone.isActive ? "Désactiver" : "Activer"} ${zone.name}`}
-          disabled={pending}
-          onClick={onToggle}
-        >
-          <Power aria-hidden />
-        </Button>
-      </div>
-    </li>
+    </motion.li>
   );
 }

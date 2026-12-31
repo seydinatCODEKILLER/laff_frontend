@@ -1,207 +1,124 @@
-import { CheckCircle2, MapPinned, Tag, TriangleAlert, type LucideIcon } from "lucide-react";
+"use client";
+
+import { motion, MotionConfig } from "framer-motion";
+import { AnimatedNumber } from "@/components/shared/motion";
 import { cn } from "@/lib/utils";
 import type { AdminZone, Tariff } from "../types";
+import { MapPinned, Tag, TriangleAlert } from "lucide-react";
 
 const pairKey = (a: string, b: string) => [a, b].sort().join(":");
 
-/**
- * Vue d'ensemble de la configuration tarifaire.
- * Un seul bandeau qui répond à « est-ce que tout est prêt ? » d'un coup d'œil :
- * état global, barre de couverture, et trois indicateurs clés en pied.
- */
 export function TariffOverview({ zones, tariffs }: { zones: AdminZone[]; tariffs: Tariff[] }) {
   const active = zones.filter((z) => z.isActive);
   const total = (active.length * (active.length + 1)) / 2;
-  const byPair = new Map(tariffs.map((t) => [pairKey(t.zoneAId, t.zoneBId), t]));
-
-  let covered = 0;
-  for (const [i, row] of active.entries()) {
-    for (const col of active.slice(i)) {
-      if (byPair.has(pairKey(row.id, col.id))) covered += 1;
-    }
-  }
-
+  const priced = new Set(tariffs.map((t) => pairKey(t.zoneAId, t.zoneBId)));
+  const covered = active.reduce(
+    (sum, row, i) =>
+      sum + active.slice(i).filter((col) => priced.has(pairKey(row.id, col.id))).length,
+    0,
+  );
   const missing = total - covered;
-  const inactive = zones.length - active.length;
-  const empty = active.length === 0;
-  const ready = missing === 0 && !empty;
-  const pct = total > 0 ? Math.round((covered / total) * 100) : 0;
+  const empty = total === 0;
+  const ready = !empty && missing === 0;
+  const ratio = empty ? 0 : covered / total;
+  const pct = Math.floor(ratio * 100);
 
-  const tone: "neutral" | "success" | "warning" = empty ? "neutral" : ready ? "success" : "warning";
+  const stats = [
+    { label: "Zones actives", value: active.length, icon: MapPinned },
+    { label: "Trajets tarifés", value: covered, icon: Tag, hint: `sur ${total}` },
+    { label: "Sans tarif", value: missing, icon: TriangleAlert, alert: missing > 0 },
+  ];
 
   return (
-    <section
-      className={cn(
-        "relative overflow-hidden rounded-2xl bg-card ring-1 transition-colors",
-        tone === "warning" && "ring-amber-300/50 dark:ring-amber-500/30",
-        tone === "neutral" && "ring-foreground/10",
-        tone === "success" && "ring-foreground/10",
-      )}
-    >
-      {tone !== "neutral" && (
-        <div
+    <MotionConfig reducedMotion="user">
+      <section className="relative overflow-hidden rounded-3xl bg-sidebar text-sidebar-foreground">
+        <svg
           aria-hidden
-          className={cn(
-            "pointer-events-none absolute inset-0",
-            tone === "success"
-              ? "bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.06),transparent_60%)]"
-              : "bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.08),transparent_60%)]",
-          )}
-        />
-      )}
+          viewBox="0 0 800 220"
+          preserveAspectRatio="xMidYMid slice"
+          className="pointer-events-none absolute inset-0 size-full"
+        >
+          <g transform="rotate(-8 400 110)" stroke="currentColor" strokeOpacity="0.06" fill="none">
+            <path d="M-80 60H880M-80 170H880" strokeWidth="12" />
+            <path d="M120 -80V300M330 -80V300M540 -80V300M700 -80V300" strokeWidth="7" />
+          </g>
+        </svg>
 
-      <div className="relative p-6 sm:p-8">
-        {/* En-tête */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <span
-              className={cn(
-                "flex size-10 shrink-0 items-center justify-center rounded-xl",
-                tone === "neutral" && "bg-secondary text-muted-foreground",
-                tone === "success" &&
-                  "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
-                tone === "warning" &&
-                  "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400",
+        <div className="relative flex flex-wrap items-center gap-6 p-6 sm:p-8">
+          <div
+            role="progressbar"
+            aria-label="Couverture tarifaire"
+            aria-valuenow={pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="relative size-28 shrink-0"
+          >
+            <svg viewBox="0 0 100 100" className="size-full -rotate-90" fill="none" strokeWidth="9">
+              <circle cx="50" cy="50" r="43" stroke="currentColor" strokeOpacity="0.12" />
+              {covered > 0 && (
+                <motion.circle
+                  cx="50"
+                  cy="50"
+                  r="43"
+                  stroke={ready ? "var(--success)" : "var(--brand)"}
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: ratio }}
+                  transition={{ duration: 1, ease: "easeOut" }}
+                />
               )}
-            >
-              {tone === "neutral" ? (
-                <MapPinned className="size-5" aria-hidden />
-              ) : tone === "success" ? (
-                <CheckCircle2 className="size-5" aria-hidden />
-              ) : (
-                <TriangleAlert className="size-5" aria-hidden />
-              )}
+            </svg>
+            <span className="absolute inset-0 flex items-center justify-center font-heading text-2xl font-extrabold tabular-nums">
+              {pct} %
             </span>
-            <div className="min-w-0">
-              <h2 className="font-heading text-lg font-bold tracking-tight">
-                {empty
-                  ? "Configuration à démarrer"
-                  : ready
-                    ? "Configuration prête"
-                    : "Configuration incomplète"}
-              </h2>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                {empty
-                  ? "Ajoutez au moins une zone active pour commencer à tarifer."
-                  : ready
-                    ? "Toutes les paires de zones ont un tarif défini."
-                    : `${missing} trajet${missing > 1 ? "s" : ""} sur ${total} n'${missing > 1 ? "ont" : "a"} pas encore de tarif.`}
-              </p>
-            </div>
           </div>
-          {!empty && (
-            <span
-              className={cn(
-                "hidden shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold sm:inline-flex",
-                ready
-                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-400"
-                  : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400",
-              )}
-            >
-              {ready ? "Prêt" : "À compléter"}
-            </span>
-          )}
+
+          <div className="min-w-52 flex-1">
+            <h2 className="font-heading text-2xl font-bold">
+              {empty
+                ? "Configuration à démarrer"
+                : ready
+                  ? "Configuration prête"
+                  : "Configuration incomplète"}
+            </h2>
+            <p className="mt-1 text-sm text-sidebar-foreground/70">
+              {empty
+                ? "Ajoutez au moins une zone active pour commencer à tarifer."
+                : ready
+                  ? "Tous les trajets ont un tarif."
+                  : `${missing} trajet${missing > 1 ? "s" : ""} sur ${total} sans tarif.`}
+            </p>
+          </div>
         </div>
 
-        {/* Barre de couverture */}
-        {!empty && (
-          <div className="mt-6 space-y-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                Couverture tarifaire
-              </p>
-              <p className="text-sm font-semibold tabular-nums">
-                {covered} / {total}
-                <span className="ml-1.5 text-muted-foreground">{pct}%</span>
-              </p>
-            </div>
+        <dl className="relative grid gap-3 px-6 pb-6 sm:grid-cols-3 sm:px-8 sm:pb-8">
+          {stats.map(({ label, value, icon: Icon, hint, alert }) => (
             <div
-              className="h-2 w-full overflow-hidden rounded-full bg-secondary"
-              role="progressbar"
-              aria-valuenow={pct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Couverture tarifaire"
+              key={label}
+              className={cn(
+                "flex items-center gap-4 rounded-2xl p-4",
+                alert
+                  ? "bg-brand text-brand-foreground"
+                  : "bg-[color-mix(in_oklab,var(--sidebar-foreground)_9%,var(--sidebar))]",
+              )}
             >
-              <div
-                className={cn("h-full rounded-full", ready ? "bg-emerald-500" : "bg-amber-500")}
-                style={{ width: `${pct}%` }}
-              />
+              <span
+                aria-hidden
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-current/10"
+              >
+                <Icon className="size-5" />
+              </span>
+              <div>
+                <dt className="text-sm opacity-80">{label}</dt>
+                <dd className="font-heading text-3xl leading-tight font-extrabold tabular-nums">
+                  <AnimatedNumber value={value} />
+                  {hint && <span className="ml-2 text-sm font-medium opacity-70">{hint}</span>}
+                </dd>
+              </div>
             </div>
-          </div>
-        )}
-
-        {/* Indicateurs clés */}
-        {zones.length > 0 && (
-          <>
-            <div className="my-5 h-px bg-foreground/5" />
-            <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
-              <Stat
-                icon={MapPinned}
-                label="Zones actives"
-                value={active.length}
-                hint={
-                  inactive > 0 ? `+${inactive} désactivée${inactive > 1 ? "s" : ""}` : undefined
-                }
-              />
-              <Stat icon={Tag} label="Trajets tarifés" value={covered} hint={`sur ${total}`} />
-              <Stat
-                icon={empty ? MapPinned : ready ? CheckCircle2 : TriangleAlert}
-                label="À compléter"
-                value={empty ? 0 : missing}
-                hint={
-                  empty
-                    ? "Aucune zone active"
-                    : missing === 0
-                      ? "Tout est couvert"
-                      : "Trajets sans tarif"
-                }
-                tone={tone === "success" ? "success" : tone === "warning" ? "warning" : "default"}
-              />
-            </div>
-          </>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function Stat({
-  icon: Icon,
-  label,
-  value,
-  hint,
-  tone = "default",
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: number;
-  hint?: string;
-  tone?: "default" | "success" | "warning";
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <span
-        className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-lg",
-          tone === "success" &&
-            "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
-          tone === "warning" &&
-            "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400",
-          tone === "default" && "bg-secondary text-foreground",
-        )}
-      >
-        <Icon className="size-4" aria-hidden />
-      </span>
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <p className="flex flex-wrap items-baseline gap-x-1.5">
-          <span className="text-xl leading-none font-bold tracking-tight tabular-nums">
-            {value}
-          </span>
-          {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-        </p>
-      </div>
-    </div>
+          ))}
+        </dl>
+      </section>
+    </MotionConfig>
   );
 }
