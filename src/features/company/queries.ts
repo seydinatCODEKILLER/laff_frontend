@@ -36,6 +36,14 @@ export function useRemoveCourier() {
   return useMutation({ mutationFn: companyApi.removeCourier, onSuccess: refresh });
 }
 
+export function useSetCourierAvailability() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: companyApi.setCourierAvailability,
+    onSuccess: refresh,
+  });
+}
+
 export function useAcceptCompanyProposal() {
   const refresh = useRefresh();
   return useMutation({ mutationFn: companyApi.acceptProposal, onSuccess: refresh });

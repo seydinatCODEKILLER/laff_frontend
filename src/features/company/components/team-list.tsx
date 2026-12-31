@@ -1,6 +1,6 @@
 "use client";
 
-import { Bike, Car, Phone, Truck, UserMinus } from "lucide-react";
+import { Bike, Car, Phone, Power, Truck, UserMinus } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -8,7 +8,7 @@ import { VEHICLE_LABELS } from "@/features/verification/labels";
 import type { VehicleType } from "@/features/verification/types";
 import { getErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
-import { useRemoveCourier } from "../queries";
+import { useRemoveCourier, useSetCourierAvailability } from "../queries";
 import type { TeamCourier } from "../types";
 
 const VEHICLE_ICON: Record<VehicleType, typeof Bike> = {
@@ -32,6 +32,7 @@ function availability(courier: TeamCourier) {
 export function TeamList({ companyId, couriers }: { companyId: string; couriers: TeamCourier[] }) {
   const [toRemove, setToRemove] = useState<TeamCourier | null>(null);
   const remove = useRemoveCourier();
+  const setAvailability = useSetCourierAvailability();
 
   return (
     <>
@@ -40,6 +41,9 @@ export function TeamList({ companyId, couriers }: { companyId: string; couriers:
           const state = availability(courier);
           const Icon = VEHICLE_ICON[courier.vehicleType];
           const name = `${courier.user.firstName} ${courier.user.lastName}`;
+          const approved = courier.status === "APPROVED";
+          const pendingThis =
+            setAvailability.isPending && setAvailability.variables?.courierId === courier.id;
           return (
             <li key={courier.id} className="rounded-2xl bg-card p-4 shadow-sm shadow-foreground/5">
               <div className="flex items-center gap-3">
@@ -58,7 +62,36 @@ export function TeamList({ companyId, couriers }: { companyId: string; couriers:
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{name}</p>
-                  <p className="text-xs text-muted-foreground">{state.label}</p>
+                  {/* Le gestionnaire pilote la disponibilité des livreurs validés. */}
+                  {approved ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAvailability.mutate({
+                          id: companyId,
+                          courierId: courier.id,
+                          isAvailable: !courier.isAvailable,
+                        })
+                      }
+                      disabled={pendingThis}
+                      aria-label={
+                        courier.isAvailable
+                          ? `Mettre ${name} hors ligne`
+                          : `Mettre ${name} en ligne`
+                      }
+                      className={cn(
+                        "mt-0.5 -ml-1 inline-flex items-center gap-1.5 rounded-full px-1.5 py-0.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                        courier.isAvailable
+                          ? "text-success hover:bg-success/10"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      )}
+                    >
+                      <Power className="size-3" aria-hidden />
+                      {pendingThis ? "…" : state.label}
+                    </button>
+                  ) : (
+                    <p className="mt-0.5 text-xs text-muted-foreground">{state.label}</p>
+                  )}
                 </div>
                 <a
                   href={`tel:${courier.user.phone}`}
@@ -93,6 +126,11 @@ export function TeamList({ companyId, couriers }: { companyId: string; couriers:
       {remove.error && !toRemove && (
         <p role="alert" className="mt-3 text-sm text-destructive">
           {getErrorMessage(remove.error)}
+        </p>
+      )}
+      {setAvailability.error && (
+        <p role="alert" className="mt-3 text-sm text-destructive">
+          {getErrorMessage(setAvailability.error)}
         </p>
       )}
 

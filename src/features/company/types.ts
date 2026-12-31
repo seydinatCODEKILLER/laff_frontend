@@ -21,5 +21,40 @@ export interface TeamCourier {
   user: { firstName: string; lastName: string; phone: string; avatarUrl: string | null };
 }
 
+/** Performance d'un livreur de l'équipe, vue par le gestionnaire. */
+export interface CourierStats {
+  id: string;
+  name: string;
+  vehicleType: VehicleType;
+  status: VerificationStatus;
+  isAvailable: boolean;
+  /** Missions en cours (attribuées, collectées, en transport, incident) */
+  activeMissions: number;
+  delivered: number;
+  /** Livraisons ayant connu au moins un incident */
+  incidents: number;
+  /** Gains cumulés sur les livraisons remises (FCFA) */
+  earnings: number;
+}
+
+/** Tableau de bord de l'entreprise (GET /companies/:id/stats). */
+export interface CompanyStats {
+  team: { size: number; approved: number; available: number };
+  deliveries: {
+    total: number;
+    /** Les statuts sans livraison sont absents */
+    byStatus: Record<string, number>;
+    active: number;
+    /** Livrées / (livrées + annulées) ; null tant qu'aucune n'est terminée */
+    successRate: number | null;
+    cancellationRate: number | null;
+    /** Durée moyenne entre la collecte et la livraison */
+    averageDeliveryMinutes: number | null;
+  };
+  earnings: { total: number };
+  /** Triées : les plus actifs d'abord */
+  couriers: CourierStats[];
+}
+
 /** Numéro sénégalais complet, comme l'exige le backend */
 export const COMPANY_PHONE = /^\+221\d{9}$/;

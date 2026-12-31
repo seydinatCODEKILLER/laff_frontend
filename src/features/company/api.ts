@@ -24,4 +24,17 @@ export const companyApi = {
   rejectProposal: async (input: { id: string; proposalId: string }) => {
     await browserApi.post(`/companies/${input.id}/proposals/${input.proposalId}/reject`);
   },
+  setCourierAvailability: async ({
+    id,
+    courierId,
+    isAvailable,
+  }: {
+    id: string;
+    courierId: string;
+    isAvailable: boolean;
+  }) => {
+    await browserApi.patch(`/companies/${id}/couriers/${courierId}/availability`, {
+      isAvailable,
+    });
+  },
 };
