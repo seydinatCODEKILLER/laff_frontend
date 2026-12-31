@@ -6,6 +6,7 @@ import {
   Mail,
   MapPinned,
   Package,
+  ScrollText,
   ShieldCheck,
   Store,
   Truck,
@@ -48,11 +49,16 @@ export const NAVIGATION: Record<Role, NavItem[]> = {
     },
     { label: "Livraisons", href: `${ROUTES.admin}/deliveries`, icon: Package },
     {
+      label: "Journal",
+      href: `${ROUTES.admin}/audit-logs`,
+      icon: ScrollText,
+    },
+    { label: "Comptes", href: `${ROUTES.admin}/users`, icon: Users },
+    {
       label: "Zones et tarifs",
       href: `${ROUTES.admin}/pricing`,
       icon: MapPinned,
     },
-    { label: "Comptes", href: `${ROUTES.admin}/users`, icon: Users },
   ],
 };
 
