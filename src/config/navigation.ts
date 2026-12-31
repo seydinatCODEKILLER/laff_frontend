@@ -25,7 +25,10 @@ export interface NavItem {
 }
 
 export const NAVIGATION: Record<Role, NavItem[]> = {
-  CLIENT: [{ label: "Mon profil", href: ROUTES.account, icon: UserRound }],
+  CLIENT: [
+    { label: "Tableau de bord", href: ROUTES.client, icon: Gauge },
+    { label: "Mes livraisons", href: `${ROUTES.client}/deliveries`, icon: Package },
+  ],
   MERCHANT: [
     { label: "Tableau de bord", href: ROUTES.merchant, icon: Gauge },
     { label: "Livraisons", href: `${ROUTES.merchant}/deliveries`, icon: Package },

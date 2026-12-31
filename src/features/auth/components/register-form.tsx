@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Bike, Building2, Check, Store } from "lucide-react";
+import { Bike, Building2, Check, Package, Store } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -20,6 +20,12 @@ import { registerSchema, type RegisterValues } from "../schemas";
 import { PasswordInput } from "./password-input";
 
 const ROLE_OPTIONS = [
+  {
+    value: "CLIENT",
+    title: "Client",
+    description: "Je reçois des colis et je veux suivre mes livraisons.",
+    icon: Package,
+  },
   {
     value: "MERCHANT",
     title: "Commerçant",

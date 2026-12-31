@@ -8,6 +8,7 @@ export const ROUTES = {
   resetPassword: "/reset-password",
   verifyEmail: "/verify-email",
   account: "/account",
+  client: "/client",
   merchant: "/merchant",
   courier: "/courier",
   company: "/company",
@@ -15,7 +16,7 @@ export const ROUTES = {
 } as const;
 
 export const ROLE_HOME: Record<Role, string> = {
-  CLIENT: ROUTES.account,
+  CLIENT: ROUTES.client,
   MERCHANT: ROUTES.merchant,
   COURIER: ROUTES.courier,
   DELIVERY_COMPANY: ROUTES.company,
@@ -23,6 +24,7 @@ export const ROLE_HOME: Record<Role, string> = {
 };
 
 const ROLE_SPACES: readonly { prefix: string; role: Role }[] = [
+  { prefix: ROUTES.client, role: "CLIENT" },
   { prefix: ROUTES.merchant, role: "MERCHANT" },
   { prefix: ROUTES.courier, role: "COURIER" },
   { prefix: ROUTES.company, role: "DELIVERY_COMPANY" },

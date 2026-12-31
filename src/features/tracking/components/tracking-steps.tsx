@@ -31,7 +31,7 @@ export function TrackingSteps({ delivery }: { delivery: TrackedDelivery }) {
             )}
             <span
               className={cn(
-                "relative flex size-8 items-center justify-center rounded-full text-xs font-bold",
+                "relative z-10 flex size-8 items-center justify-center rounded-full text-xs font-bold",
                 done && "bg-brand text-brand-foreground",
                 active && !stopped && "bg-brand text-brand-foreground ring-4 ring-brand/30",
                 active && stopped && "bg-muted text-muted-foreground ring-4 ring-muted",
