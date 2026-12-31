@@ -30,6 +30,10 @@ export const deliverySchema = z
     slot: z.enum(["MORNING", "AFTERNOON", "EVENING"]).or(z.literal("")),
     instructions: z.string().trim().max(500, "500 caractères maximum"),
     cashPayer: z.enum(["RECIPIENT", "SHOP"]),
+    // Position de remise sur la carte : facultative en rapide, obligatoire en
+    // économique — sans elle, aucun regroupement n'est possible.
+    latitude: z.number().min(-90).max(90).nullish(),
+    longitude: z.number().min(-180).max(180).nullish(),
   })
   .superRefine((value, ctx) => {
     if (value.mode !== "ECONOMY") return;
@@ -45,6 +49,14 @@ export const deliverySchema = z
       ctx.addIssue({ code: "custom", path: ["slot"], message: "Choisissez un créneau" });
       return;
     }
+    // L'épingle de remise est indispensable au regroupement du mode économique
+    if (value.latitude == null || value.longitude == null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["latitude"],
+        message: "Placez l'épingle sur la carte : indispensable pour regrouper les livraisons.",
+      });
+    }
     const end = new Date(`${value.scheduledDate}T${SLOT_END_HOUR[value.slot]}:00:00Z`);
     if (end <= new Date()) {
       ctx.addIssue({ code: "custom", path: ["slot"], message: "Ce créneau est déjà passé" });
@@ -59,6 +71,8 @@ export interface CreateDeliveryPayload {
   recipientName: string;
   recipientPhone: string;
   dropoffAddress: string;
+  latitude?: number;
+  longitude?: number;
   parcelDescription: string;
   parcelSize: ParcelSize;
   mode: DeliveryMode;
@@ -70,10 +84,11 @@ export interface CreateDeliveryPayload {
 
 /** Le backend refuse un créneau en mode rapide : on n'envoie que ce qui compte */
 export function toCreatePayload(values: DeliveryValues): CreateDeliveryPayload {
-  const { scheduledDate, slot, instructions, ...rest } = values;
+  const { scheduledDate, slot, instructions, latitude, longitude, ...rest } = values;
   return {
     ...rest,
     ...(values.mode === "ECONOMY" && { scheduledDate, slot: slot as TimeSlot }),
     ...(instructions && { instructions }),
+    ...(latitude != null && longitude != null && { latitude, longitude }),
   };
 }

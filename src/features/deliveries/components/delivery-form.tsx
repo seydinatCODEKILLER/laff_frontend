@@ -1,10 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, TriangleAlert } from "lucide-react";
+import { ArrowRight, MapPin, TriangleAlert, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { FormError } from "@/components/shared/form-error";
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ROUTES } from "@/config/routes";
+import type { GeoPlace } from "@/features/geo/types";
 import type { Zone } from "@/features/pricing/types";
 import type { PickupPoint } from "@/features/shops/types";
 import { asApiError, getErrorMessage } from "@/lib/api/errors";
@@ -35,6 +37,7 @@ import {
   type DeliveryValues,
 } from "../schemas";
 import type { TimeSlot } from "../types";
+import { AddressAutocomplete } from "@/components/shared/address-autocomplete";
 
 interface DeliveryFormProps {
   shopId: string;
@@ -105,6 +108,12 @@ function ChoiceCard({
 
 const SLOTS = Object.keys(SLOT_LABELS) as TimeSlot[];
 
+/** Leaflet n'existe que dans le navigateur : la carte est chargée à la demande */
+const MapPicker = dynamic(() => import("@/components/shared/map-picker").then((m) => m.MapPicker), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-xl bg-muted/60" aria-hidden />,
+});
+
 export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
   const router = useRouter();
   const create = useCreateDelivery();
@@ -119,6 +128,7 @@ export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
     register,
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(deliverySchema),
@@ -128,6 +138,8 @@ export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
       recipientName: "",
       recipientPhone: "",
       dropoffAddress: "",
+      latitude: null,
+      longitude: null,
       parcelDescription: "",
       parcelSize: "SMALL" as const,
       mode: "STANDARD" as const,
@@ -141,11 +153,28 @@ export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
   const pointId = useWatch({ control, name: "pickupPointId" });
   const destinationZoneId = useWatch({ control, name: "destinationZoneId" });
   const mode = useWatch({ control, name: "mode" });
+  const latitude = useWatch({ control, name: "latitude" });
+  const longitude = useWatch({ control, name: "longitude" });
+  const [mapFocus, setMapFocus] = useState(0);
+  const pinPlaced = latitude != null && longitude != null;
+  const pinFromSuggestion = useRef(false);
   const fromZoneId = points.find((point) => point.id === pointId)?.zoneId ?? null;
   const quote = useQuote(fromZoneId, destinationZoneId || null);
   const price = quote.data ? (mode === "ECONOMY" ? quote.data.economy : quote.data.standard) : null;
   const saving = quote.data ? quote.data.standard - quote.data.economy : 0;
   const busy = create.isPending || create.isSuccess;
+
+  /** Une suggestion géocodée est choisie : adresse propre + épingle posée */
+  function handlePlaceSelected(place: GeoPlace) {
+    setValue(
+      "dropoffAddress",
+      place.secondary ? `${place.label}, ${place.secondary}` : place.label,
+    );
+    setValue("latitude", place.latitude, { shouldValidate: true });
+    setValue("longitude", place.longitude, { shouldValidate: true });
+    setMapFocus((tick) => tick + 1);
+    pinFromSuggestion.current = true;
+  }
 
   function onSubmit(values: DeliveryValues) {
     create.mutate(
@@ -269,15 +298,78 @@ export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
             label="Adresse de livraison"
             htmlFor="dropoffAddress"
             error={errors.dropoffAddress?.message}
+            hint="Tapez une adresse, puis choisissez une suggestion pour placer l'épingle."
           >
-            <Input
-              id="dropoffAddress"
-              autoComplete="off"
-              className="h-10 px-3"
-              aria-invalid={!!errors.dropoffAddress}
-              {...register("dropoffAddress")}
+            <Controller
+              control={control}
+              name="dropoffAddress"
+              render={({ field }) => (
+                <AddressAutocomplete
+                  id="dropoffAddress"
+                  value={field.value}
+                  onChange={(value) => {
+                    field.onChange(value);
+                    if (pinFromSuggestion.current) {
+                      setValue("latitude", null);
+                      setValue("longitude", null);
+                      pinFromSuggestion.current = false;
+                    }
+                  }}
+                  invalid={!!errors.dropoffAddress}
+                  onSelectPlace={handlePlaceSelected}
+                />
+              )}
             />
           </FormField>
+
+          <div className="rounded-xl border p-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-2 text-sm font-medium">
+                <MapPin className="size-4" aria-hidden />
+                Position de remise
+              </p>
+              {pinPlaced ? (
+                <span className="flex items-center gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-2.5 py-1 font-semibold text-brand-foreground">
+                    <MapPin className="size-3.5" aria-hidden />
+                    Épingle placée
+                  </span>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                    onClick={() => {
+                      setValue("latitude", null, { shouldValidate: true });
+                      setValue("longitude", null, { shouldValidate: true });
+                    }}
+                  >
+                    <X className="size-3.5" aria-hidden />
+                    Retirer
+                  </button>
+                </span>
+              ) : (
+                <span className="text-xs text-muted-foreground">
+                  Facultative en rapide, indispensable en économique
+                </span>
+              )}
+            </div>
+            <MapPicker
+              value={latitude != null && longitude != null ? { latitude, longitude } : null}
+              onChange={(position) => {
+                setValue("latitude", position?.latitude ?? null, { shouldValidate: true });
+                setValue("longitude", position?.longitude ?? null, { shouldValidate: true });
+              }}
+              focusKey={mapFocus}
+            />
+            {errors.latitude?.message && (
+              <p role="alert" className="mt-2 text-xs text-destructive">
+                {errors.latitude.message}
+              </p>
+            )}
+            <p className="mt-2 text-xs text-muted-foreground">
+              Cliquez sur la carte ou déplacez l&apos;épingle pour ajuster la position de remise.
+              Fond de carte © OpenStreetMap.
+            </p>
+          </div>
           <FormField
             label="Zone du destinataire"
             htmlFor="destinationZoneId"
@@ -439,6 +531,13 @@ export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
                   </p>
                 )}
               </fieldset>
+              {!pinPlaced && (
+                <p className="flex items-start gap-2 rounded-lg border border-brand/50 bg-brand/10 p-3 text-sm">
+                  <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  Placez l&apos;épingle de remise (section « Destinataire ») : sans position
+                  précise, la livraison ne peut pas être regroupée avec d&apos;autres.
+                </p>
+              )}
             </div>
           )}
         </Section>
