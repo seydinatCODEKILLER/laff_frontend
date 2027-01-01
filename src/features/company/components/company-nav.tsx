@@ -1,6 +1,15 @@
 "use client";
 
-import { ChartColumn, FileCheck, Inbox, MapPinned, Settings, Truck, Users } from "lucide-react";
+import {
+  ChartColumn,
+  FileCheck,
+  Inbox,
+  MapPinned,
+  Route,
+  Settings,
+  Truck,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ROUTES } from "@/config/routes";
@@ -13,6 +22,7 @@ export function CompanyNav({ companyId }: { companyId: string }) {
     { label: "Propositions", href: base, exact: true, icon: Inbox },
     { label: "Équipe", href: `${base}/team`, icon: Users },
     { label: "Livraisons", href: `${base}/deliveries`, icon: Truck },
+    { label: "Tournées", href: `${base}/tours`, icon: Route },
     { label: "Statistiques", href: `${base}/stats`, icon: ChartColumn },
     { label: "Zones", href: `${base}/zones`, icon: MapPinned },
     { label: "Documents", href: `${base}/documents`, icon: FileCheck },

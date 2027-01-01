@@ -6,6 +6,7 @@ import {
   Mail,
   MapPinned,
   Package,
+  Route,
   ScrollText,
   ShieldCheck,
   Store,
@@ -37,6 +38,7 @@ export const NAVIGATION: Record<Role, NavItem[]> = {
   COURIER: [
     { label: "Accueil", href: ROUTES.courier, icon: Gauge },
     { label: "Missions", href: `${ROUTES.courier}/missions`, icon: Truck },
+    { label: "Tournées", href: `${ROUTES.courier}/tours`, icon: Route },
     { label: "Propositions", href: `${ROUTES.courier}/proposals`, icon: Inbox },
     { label: "Invitations", href: `${ROUTES.courier}/invitations`, icon: Mail },
     { label: "Historique", href: `${ROUTES.courier}/history`, icon: History },
@@ -51,6 +53,7 @@ export const NAVIGATION: Record<Role, NavItem[]> = {
       icon: ShieldCheck,
     },
     { label: "Livraisons", href: `${ROUTES.admin}/deliveries`, icon: Package },
+    { label: "Tournées", href: `${ROUTES.admin}/tours`, icon: Route },
     {
       label: "Journal",
       href: `${ROUTES.admin}/audit-logs`,

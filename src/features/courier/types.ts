@@ -17,8 +17,28 @@ export interface CourierProfile {
 }
 
 export type ParcelSize = "SMALL" | "MEDIUM" | "LARGE";
-export type DeliveryMode = "EXPRESS" | "ECONOMY";
 export type Slot = "MORNING" | "AFTERNOON" | "EVENING";
+export type DeliveryMode = "STANDARD" | "ECONOMY";
+
+/** Arrêt d'une tournée proposée (ordre du circuit inclus). */
+export interface ProposalTourStop {
+  reference: string;
+  recipientName: string;
+  dropoffAddress: string;
+  parcelSize: ParcelSize;
+  price: number;
+}
+
+/** Proposition de tournée (phase 2) : le circuit remplace la livraison. */
+export interface ProposalTour {
+  reference: string;
+  scheduledDate: string;
+  slot: Slot;
+  distanceMeters: number | null;
+  durationMinutes: number | null;
+  pickupPoint: { address: string; label: string };
+  deliveries: ProposalTourStop[];
+}
 
 /** Proposition en attente : le backend ne renvoie que ces champs de la livraison */
 export interface Proposal {
@@ -39,6 +59,7 @@ export interface Proposal {
     fromZone: { name: string };
     toZone: { name: string };
   };
+  tour: ProposalTour | null;
 }
 
 export type MissionStatus = "ASSIGNED" | "PICKED_UP" | "IN_TRANSIT" | "INCIDENT";

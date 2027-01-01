@@ -14,7 +14,7 @@ const TTL_MS = 30 * 60 * 1000;
 export function ProposalCard({ proposal }: { proposal: Proposal }) {
   const accept = useAcceptProposal();
   const reject = useRejectProposal();
-  const { delivery } = proposal;
+  const delivery = proposal.delivery!;
   const busy = accept.isPending || reject.isPending;
   const economy = delivery.mode === "ECONOMY";
   const until =

@@ -12,13 +12,13 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 }
 
 export function StatsGrid({ stats }: { stats: PlatformStats }) {
-    const scope = stats.range ? "sur la période" : "depuis le début";
+  const scope = stats.range ? "sur la période" : "depuis le début";
   return (
     <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">
       <Stat
         label="Livraisons réussies"
         value={formatPercent(stats.successRate)}
-        hint={`Parmi les livraisons terminées ${scope}`} 
+        hint={`Parmi les livraisons terminées ${scope}`}
       />
       <Stat
         label="Annulations"
@@ -34,7 +34,17 @@ export function StatsGrid({ stats }: { stats: PlatformStats }) {
       <Stat
         label="Livreurs en ligne"
         value={String(stats.availableCouriers)}
-        hint="Validés et disponibles maintenant" 
+        hint="Validés et disponibles maintenant"
+      />
+      <Stat
+        label="Livraisons groupées"
+        value={formatPercent(stats.tours.groupedShare)}
+        hint={`${stats.tours.groupedDeliveries} livraisons en tournée ${scope}`}
+      />
+      <Stat
+        label="Tournées"
+        value={String(stats.tours.total)}
+        hint={`${stats.tours.completed} terminée${stats.tours.completed > 1 ? "s" : ""} ${scope}`}
       />
       <Stat label="Sociétés validées" value={String(stats.approvedCompanies)} />
     </dl>

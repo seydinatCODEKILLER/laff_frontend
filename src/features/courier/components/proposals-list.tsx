@@ -3,6 +3,7 @@
 import { motion, type Variants } from "framer-motion";
 import type { Proposal } from "../types";
 import { ProposalCard } from "./proposal-card";
+import { TourProposalCard } from "./tour-proposal-card";
 
 const container: Variants = {
   hidden: {},
@@ -23,7 +24,11 @@ export function ProposalsList({ proposals }: { proposals: Proposal[] }) {
     <motion.ul className="space-y-4" variants={container} initial="hidden" animate="visible">
       {proposals.map((proposal) => (
         <motion.li key={proposal.id} variants={item}>
-          <ProposalCard proposal={proposal} />
+          {proposal.tour ? (
+            <TourProposalCard proposal={proposal} />
+          ) : (
+            <ProposalCard proposal={proposal} />
+          )}
         </motion.li>
       ))}
     </motion.ul>

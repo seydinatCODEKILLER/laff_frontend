@@ -34,6 +34,13 @@ export interface PlatformStats {
   averageDeliveryMinutes: number | null;
   availableCouriers: number;
   approvedCompanies: number;
+  /** Tournées (phase 2) : volume, achèvement, part des livraisons groupées */
+  tours: {
+    total: number;
+    completed: number;
+    groupedDeliveries: number;
+    groupedShare: number | null;
+  };
   /** Travail en attente aujourd'hui, quelle que soit la période */
   pending: { toAssign: number; incidents: number };
   /** Une entrée par jour ; vide quand aucune période n'est demandée */
