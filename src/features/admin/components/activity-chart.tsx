@@ -1,71 +1,81 @@
+"use client";
+
+import { useReducedMotion } from "framer-motion";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import type { DailyPoint } from "../types";
 
-const dayLabel = new Intl.DateTimeFormat("fr-FR", {
+const config = {
+  created: { label: "Créées", color: "var(--brand)" },
+  delivered: { label: "Livrées", color: "var(--success)" },
+};
+
+const SERIES = ["created", "delivered"] as const;
+
+const dayFormat = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
   month: "short",
   timeZone: "UTC",
 });
-const label = (date: string) => dayLabel.format(new Date(`${date}T00:00:00Z`));
+const formatDate = (date: string) => dayFormat.format(new Date(`${date}T00:00:00Z`));
 
-/** Une colonne par jour : créées (jaune) et livrées (vert) côte à côte */
 export function ActivityChart({ daily }: { daily: DailyPoint[] }) {
+  const reduceMotion = useReducedMotion();
   if (daily.length === 0) return null;
 
-  const created = daily.reduce((sum, point) => sum + point.created, 0);
-  const delivered = daily.reduce((sum, point) => sum + point.delivered, 0);
-  const max = Math.max(1, ...daily.map((point) => Math.max(point.created, point.delivered)));
-  const middle = daily[Math.floor(daily.length / 2)];
-  const height = (value: number) => (value === 0 ? "0%" : `max(${(value / max) * 100}%, 3px)`);
+  const data = daily.map((point) => ({ ...point, day: formatDate(point.date) }));
+  const total = (key: (typeof SERIES)[number]) => daily.reduce((sum, p) => sum + p[key], 0);
 
   return (
-    <section className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 className="font-heading text-lg font-bold font-stretch-94%">Activité par jour</h2>
-        <p className="flex items-center gap-4 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-2.5 rounded-sm bg-brand" />
-            {created} créées
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-2.5 rounded-sm bg-success" />
-            {delivered} livrées
-          </span>
-        </p>
-      </div>
-
-      <div
-        role="img"
-        aria-label={`${created} livraisons créées et ${delivered} livrées entre le ${label(daily[0].date)} et le ${label(daily[daily.length - 1].date)}. Maximum : ${max} par jour.`}
-        className="relative mt-5 h-44 border-b"
-      >
-        <span aria-hidden className="absolute -top-2.5 left-0 text-xs text-muted-foreground">
-          {max}
-        </span>
-        <span aria-hidden className="absolute top-0 right-0 left-0 border-t border-dashed" />
-        <div className="absolute inset-x-0 top-0 bottom-0 flex items-end gap-px pt-0.5 pl-6">
-          {daily.map((point) => (
-            <div
-              key={point.date}
-              title={`${label(point.date)} : ${point.created} créées, ${point.delivered} livrées`}
-              className="flex h-full min-w-0 flex-1 items-end justify-center gap-px"
-            >
-              <span
-                className="w-1/2 max-w-3 rounded-t-sm bg-brand"
-                style={{ height: height(point.created) }}
-              />
-              <span
-                className="w-1/2 max-w-3 rounded-t-sm bg-success"
-                style={{ height: height(point.delivered) }}
-              />
-            </div>
+    <section className="rounded-3xl border border-foreground/10 bg-card p-5 sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 className="font-heading text-lg font-bold">Activité par jour</h2>
+        <div className="flex gap-6">
+          {SERIES.map((key) => (
+            <p key={key}>
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span
+                  aria-hidden
+                  className="size-2.5 rounded-full"
+                  style={{ background: config[key].color }}
+                />
+                {config[key].label}
+              </span>
+              <span className="font-heading text-2xl font-bold tabular-nums">{total(key)}</span>
+            </p>
           ))}
         </div>
       </div>
-      <div aria-hidden className="mt-2 flex justify-between pl-6 text-xs text-muted-foreground">
-        <span>{label(daily[0].date)}</span>
-        {daily.length > 6 && <span>{label(middle.date)}</span>}
-        <span>{label(daily[daily.length - 1].date)}</span>
-      </div>
+
+      <ChartContainer config={config} className="mt-4 aspect-auto h-64 w-full">
+        <AreaChart accessibilityLayer data={data} margin={{ top: 8, right: 12, left: 0 }}>
+          <defs>
+            {SERIES.map((key) => (
+              <linearGradient key={key} id={`fill-${key}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={`var(--color-${key})`} stopOpacity={0.35} />
+                <stop offset="100%" stopColor={`var(--color-${key})`} stopOpacity={0} />
+              </linearGradient>
+            ))}
+          </defs>
+          <CartesianGrid vertical={false} strokeDasharray="4 4" />
+          <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={10} minTickGap={24} />
+          <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={32} />
+          <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
+          {SERIES.map((key) => (
+            <Area
+              key={key}
+              dataKey={key}
+              type="monotone"
+              stroke={`var(--color-${key})`}
+              strokeWidth={2.5}
+              fill={`url(#fill-${key})`}
+              dot={daily.length === 1}
+              activeDot={{ r: 5 }}
+              isAnimationActive={!reduceMotion}
+            />
+          ))}
+        </AreaChart>
+      </ChartContainer>
     </section>
   );
 }

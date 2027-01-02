@@ -32,7 +32,9 @@ export default async function AdminHomePage({
           toAssign={stats.pending.toAssign}
           incidents={stats.pending.incidents}
         />
-        <PeriodTabs active={period} />
+        <div className="flex justify-end">
+          <PeriodTabs active={period} />
+        </div>
         <ActivityChart daily={stats.daily} />
         <StatsGrid stats={stats} />
         <StatusBreakdown stats={stats} />

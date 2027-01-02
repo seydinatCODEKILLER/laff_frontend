@@ -1,20 +1,22 @@
+import { AnimatedNumber } from "@/components/shared/motion";
 import { formatAmount, formatDuration, formatPercent } from "../format";
 import type { PlatformStats } from "../types";
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
   return (
-    <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
+    <div className="rounded-2xl border border-foreground/10 bg-card p-5 transition-colors hover:border-brand">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-1 font-heading text-2xl font-bold font-stretch-94%">{value}</dd>
-      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+      <dd className="mt-1 font-heading text-2xl font-bold tabular-nums">{value}</dd>
+      {hint && <dd className="mt-1 text-xs text-muted-foreground">{hint}</dd>}
     </div>
   );
 }
 
 export function StatsGrid({ stats }: { stats: PlatformStats }) {
   const scope = stats.range ? "sur la période" : "depuis le début";
+
   return (
-    <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+    <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       <Stat
         label="Livraisons réussies"
         value={formatPercent(stats.successRate)}
@@ -33,7 +35,7 @@ export function StatsGrid({ stats }: { stats: PlatformStats }) {
       />
       <Stat
         label="Livreurs en ligne"
-        value={String(stats.availableCouriers)}
+        value={<AnimatedNumber value={stats.availableCouriers} />}
         hint="Validés et disponibles maintenant"
       />
       <Stat
@@ -43,10 +45,10 @@ export function StatsGrid({ stats }: { stats: PlatformStats }) {
       />
       <Stat
         label="Tournées"
-        value={String(stats.tours.total)}
+        value={<AnimatedNumber value={stats.tours.total} />}
         hint={`${stats.tours.completed} terminée${stats.tours.completed > 1 ? "s" : ""} ${scope}`}
       />
-      <Stat label="Sociétés validées" value={String(stats.approvedCompanies)} />
+      <Stat label="Sociétés validées" value={<AnimatedNumber value={stats.approvedCompanies} />} />
     </dl>
   );
 }
