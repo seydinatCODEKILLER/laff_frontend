@@ -77,6 +77,8 @@ export interface TourSuggestion {
   distanceMeters: number;
   durationMinutes: number;
   minVehicle: VehicleType | null;
+  window: { start: string; end: string };
+  windowMinutes: number;
 }
 
 export interface SuggestionsResponse {

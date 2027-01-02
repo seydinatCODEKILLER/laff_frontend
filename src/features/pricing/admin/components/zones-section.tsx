@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, MapPinned, Pencil, Plus, Search } from "lucide-react";
+import { CalendarClock, MapPin, MapPinned, Pencil, Plus, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useUpdateZone } from "../queries";
 import type { AdminZone } from "../types";
 import { ZoneDialog } from "./zone-dialog";
+import { ZoneSlotsDialog } from "./zone-slots-dialog";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { RoutePattern } from "@/features/shops/components/route-pattern";
 import { Switch } from "@/components/ui/switch";
@@ -30,6 +31,7 @@ export function ZonesSection({ zones }: { zones: AdminZone[] }) {
   const [toDisable, setToDisable] = useState<AdminZone | null>(null);
   const [query, setQuery] = useState("");
   const [hideInactive, setHideInactive] = useState(false);
+  const [slotsZone, setSlotsZone] = useState<AdminZone | null>(null);
 
   const active = zones.filter((z) => z.isActive).length;
   const inactive = zones.length - active;
@@ -171,6 +173,7 @@ export function ZonesSection({ zones }: { zones: AdminZone[] }) {
                         key={zone.id}
                         zone={zone}
                         onRename={() => setDialog({ zone })}
+                        onSlots={() => setSlotsZone(zone)}
                         onToggle={() =>
                           zone.isActive ? setToDisable(zone) : setActive(zone, true)
                         }
@@ -193,6 +196,10 @@ export function ZonesSection({ zones }: { zones: AdminZone[] }) {
         />
       )}
 
+      {slotsZone && (
+        <ZoneSlotsDialog key={slotsZone.id} zone={slotsZone} onClose={() => setSlotsZone(null)} />
+      )}
+
       <ConfirmDialog
         open={toDisable !== null}
         onOpenChange={(open) => !open && setToDisable(null)}
@@ -210,11 +217,13 @@ export function ZonesSection({ zones }: { zones: AdminZone[] }) {
 function ZoneCard({
   zone,
   onRename,
+  onSlots,
   onToggle,
   pending,
 }: {
   zone: AdminZone;
   onRename: () => void;
+  onSlots: () => void;
   onToggle: () => void;
   pending: boolean;
 }) {
@@ -259,14 +268,24 @@ function ZoneCard({
           <p className="truncate font-heading font-bold" title={zone.name}>
             {zone.name}
           </p>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`Renommer ${zone.name}`}
-            onClick={onRename}
-          >
-            <Pencil aria-hidden />
-          </Button>
+          <span className="flex shrink-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Créneaux de ${zone.name}`}
+              onClick={onSlots}
+            >
+              <CalendarClock aria-hidden />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Renommer ${zone.name}`}
+              onClick={onRename}
+            >
+              <Pencil aria-hidden />
+            </Button>
+          </span>
         </div>
 
         <div className="mt-1.5 flex items-center justify-between gap-2 border-t pt-2.5">

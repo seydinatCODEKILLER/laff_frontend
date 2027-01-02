@@ -8,20 +8,27 @@ import { TrackingSteps } from "@/features/tracking/components/tracking-steps";
 import { TrackingTimeline } from "@/features/tracking/components/tracking-timeline";
 import { canChangeSlot, showsCode } from "@/features/tracking/copy";
 import { getTrackedDelivery } from "@/features/tracking/server";
+import { getZoneSlots } from "@/features/pricing/server";
+import { DEFAULT_ZONE_SLOTS, SLOT_TITLES, formatSlotRange } from "@/features/pricing/types";
 
-// Le lien est un secret : pas d'indexation, pas de jeton dans l'en-tête Referer
 export const metadata: Metadata = {
   title: "Suivi de livraison",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
 
-// L'état change sans cesse : jamais de copie en cache
 export const dynamic = "force-dynamic";
 
 export default async function TrackingPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const delivery = await getTrackedDelivery(token);
+
+  const zoneSlots = await getZoneSlots(delivery.toZoneId).catch(() => null);
+  const slotOptions = (zoneSlots?.slots ?? DEFAULT_ZONE_SLOTS).map((offer) => ({
+    value: offer.slot,
+    label: SLOT_TITLES[offer.slot],
+    hint: formatSlotRange(offer),
+  }));
 
   return (
     <div className="min-h-dvh bg-background">
@@ -37,7 +44,12 @@ export default async function TrackingPage({ params }: { params: Promise<{ token
           <DeliveryCodeCard code={delivery.deliveryCode} />
         )}
         {canChangeSlot(delivery) && (
-          <SlotEditor token={token} scheduledDate={delivery.scheduledDate} slot={delivery.slot} />
+          <SlotEditor
+            token={token}
+            scheduledDate={delivery.scheduledDate}
+            slot={delivery.slot}
+            slotOptions={slotOptions}
+          />
         )}
         <section className="flex gap-3 rounded-3xl bg-card p-5 shadow-sm shadow-foreground/5">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">

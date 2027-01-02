@@ -7,23 +7,41 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
-import { SLOT_OPTIONS, formatTrackingDay, todayIso } from "../copy";
+import { formatTrackingDay, todayIso } from "../copy";
 import { useChangeSlot } from "../queries";
 import type { TrackingSlot } from "../types";
+
+/** Un créneau proposé au choix du destinataire. */
+export interface SlotOption {
+  value: TrackingSlot;
+  label: string;
+  hint: string;
+}
 
 interface SlotEditorProps {
   token: string;
   scheduledDate: string | null;
   slot: TrackingSlot | null;
+  /** Créneaux proposés par la zone de destination (défaut : les standards). */
+  slotOptions?: SlotOption[];
 }
 
-export function SlotEditor({ token, scheduledDate, slot }: SlotEditorProps) {
+export function SlotEditor({
+  token,
+  scheduledDate,
+  slot,
+  slotOptions = [
+    { value: "MORNING", label: "Matin", hint: "08 h – 12 h" },
+    { value: "AFTERNOON", label: "Après-midi", hint: "12 h – 16 h" },
+    { value: "EVENING", label: "Soir", hint: "16 h – 20 h" },
+  ],
+}: SlotEditorProps) {
   const [editing, setEditing] = useState(false);
   const [date, setDate] = useState(scheduledDate?.slice(0, 10) ?? "");
   const [chosen, setChosen] = useState<TrackingSlot | null>(slot);
   const change = useChangeSlot();
   const dateId = useId();
-  const current = SLOT_OPTIONS.find((option) => option.value === slot);
+  const current = slotOptions.find((option) => option.value === slot);
 
   function save() {
     if (!date || !chosen) return;
@@ -79,9 +97,9 @@ export function SlotEditor({ token, scheduledDate, slot }: SlotEditorProps) {
             <div
               role="radiogroup"
               aria-label="Moment de la journée"
-              className="grid grid-cols-3 gap-2"
+              className={cn("grid gap-2", slotOptions.length >= 3 ? "grid-cols-3" : "grid-cols-2")}
             >
-              {SLOT_OPTIONS.map((option) => {
+              {slotOptions.map((option) => {
                 const selected = chosen === option.value;
                 return (
                   <button
@@ -116,7 +134,11 @@ export function SlotEditor({ token, scheduledDate, slot }: SlotEditorProps) {
               >
                 Annuler
               </Button>
-              <Button variant="brand" onClick={save} disabled={change.isPending || !date || !chosen}>
+              <Button
+                variant="brand"
+                onClick={save}
+                disabled={change.isPending || !date || !chosen}
+              >
                 {change.isPending ? "Enregistrement…" : "Enregistrer le créneau"}
               </Button>
             </div>

@@ -38,6 +38,7 @@ export interface ClientDeliveryDetail extends ClientDelivery {
   deliveryCode: string | null;
   shop: { name: string; phone: string };
   history: DeliveryHistoryEntry[];
+   toZoneId: string;
 }
 
 /** Chiffres clés du tableau de bord client. */

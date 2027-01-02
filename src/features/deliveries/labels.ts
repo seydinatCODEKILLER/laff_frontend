@@ -35,10 +35,12 @@ export const SIZE_LABELS: Record<ParcelSize, string> = {
   LARGE: "Grand",
 };
 
-export const SLOT_LABELS: Record<TimeSlot, { title: string; range: string }> = {
-  MORNING: { title: "Matin", range: "08 h – 12 h" },
-  AFTERNOON: { title: "Après-midi", range: "12 h – 16 h" },
-  EVENING: { title: "Soir", range: "16 h – 20 h" },
+/** Libellés des créneaux, sans horaire : ceux-ci varient selon la zone
+ *  de destination (créneaux configurables par zone). */
+export const SLOT_LABELS: Record<TimeSlot, string> = {
+  MORNING: "Matin",
+  AFTERNOON: "Après-midi",
+  EVENING: "Soir",
 };
 
 export const CASH_PAYER_LABELS: Record<CashPayer, string> = {

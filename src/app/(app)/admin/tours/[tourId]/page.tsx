@@ -68,7 +68,7 @@ export default async function AdminTourPage({ params }: { params: Promise<{ tour
           </p>
           <p className="mt-1 text-sm font-medium">
             <span className="first-letter:uppercase">{formatDay(tour.scheduledDate)}</span>
-            {slot ? `, ${slot.label.toLowerCase()} (${slot.hint})` : ""}
+            {slot ? `, ${slot.label.toLowerCase()}` : ""}
           </p>
         </div>
         <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">

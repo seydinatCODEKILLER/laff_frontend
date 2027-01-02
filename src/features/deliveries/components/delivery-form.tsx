@@ -1,11 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, MapPin, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, Loader2, MapPin, TriangleAlert, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { FormError } from "@/components/shared/form-error";
@@ -22,7 +22,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ROUTES } from "@/config/routes";
 import type { GeoPlace } from "@/features/geo/types";
-import type { Zone } from "@/features/pricing/types";
+import { DEFAULT_ZONE_SLOTS, formatSlotRange, type Zone } from "@/features/pricing/types";
 import type { PickupPoint } from "@/features/shops/types";
 import { asApiError, getErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
@@ -30,14 +30,14 @@ import { formatPrice, SLOT_LABELS } from "../labels";
 import { deliveryPaths } from "../paths";
 import { useCreateDelivery, useQuote } from "../queries";
 import {
-  deliverySchema,
   todayIso,
   toCreatePayload,
   tomorrowIso,
   type DeliveryValues,
+  buildDeliverySchema,
 } from "../schemas";
-import type { TimeSlot } from "../types";
 import { AddressAutocomplete } from "@/components/shared/address-autocomplete";
+import { useZoneSlots } from "@/features/pricing/queries";
 
 interface DeliveryFormProps {
   shopId: string;
@@ -106,8 +106,6 @@ function ChoiceCard({
   );
 }
 
-const SLOTS = Object.keys(SLOT_LABELS) as TimeSlot[];
-
 /** Leaflet n'existe que dans le navigateur : la carte est chargée à la demande */
 const MapPicker = dynamic(() => import("@/components/shared/map-picker").then((m) => m.MapPicker), {
   ssr: false,
@@ -117,12 +115,16 @@ const MapPicker = dynamic(() => import("@/components/shared/map-picker").then((m
 export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
   const router = useRouter();
   const create = useCreateDelivery();
-  // Une clé par formulaire : un double clic ne crée pas deux livraisons
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const usable = points.filter(isUsable);
   const zoneNames = new Map(zones.map((zone) => [zone.id, zone.name]));
   const zoneItems = zones.map((zone) => ({ value: zone.id, label: zone.name }));
   const pointItems = points.map((point) => ({ value: point.id, label: point.label }));
+
+  const [destZoneId, setDestZoneId] = useState<string | null>(null);
+  const zoneSlots = useZoneSlots(destZoneId);
+  const offeredSlots = zoneSlots.data?.slots ?? DEFAULT_ZONE_SLOTS;
+  const schema = useMemo(() => buildDeliverySchema(offeredSlots), [offeredSlots]);
 
   const {
     register,
@@ -131,7 +133,7 @@ export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
     setValue,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(deliverySchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       pickupPointId: usable.length === 1 ? usable[0].id : "",
       destinationZoneId: "",
@@ -149,6 +151,13 @@ export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
       cashPayer: "RECIPIENT" as const,
     },
   });
+
+  const chosenSlot = useWatch({ control, name: "slot" });
+  useEffect(() => {
+    if (chosenSlot && !offeredSlots.some((offer) => offer.slot === chosenSlot)) {
+      setValue("slot", "");
+    }
+  }, [offeredSlots, chosenSlot, setValue]);
 
   const pointId = useWatch({ control, name: "pickupPointId" });
   const destinationZoneId = useWatch({ control, name: "destinationZoneId" });
@@ -383,7 +392,10 @@ export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
                 <Select
                   items={zoneItems}
                   value={field.value || null}
-                  onValueChange={(value) => field.onChange(value ?? "")}
+                  onValueChange={(value) => {
+                    field.onChange(value ?? "");
+                    setDestZoneId(value ?? null);
+                  }}
                   name={field.name}
                 >
                   <SelectTrigger
@@ -513,18 +525,37 @@ export function DeliveryForm({ shopId, points, zones }: DeliveryFormProps) {
               </FormField>
               <fieldset>
                 <legend className="mb-2 text-sm font-medium">Créneau</legend>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {SLOTS.map((slot) => (
-                    <ChoiceCard
-                      key={slot}
-                      compact
-                      title={SLOT_LABELS[slot].title}
-                      hint={SLOT_LABELS[slot].range}
-                      value={slot}
-                      {...register("slot")}
-                    />
-                  ))}
-                </div>
+                {zoneSlots.isPending ? (
+                  <div
+                    role="status"
+                    className="flex items-center gap-2 rounded-xl border border-dashed p-4 text-sm text-muted-foreground"
+                  >
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                    Créneaux de la zone…
+                  </div>
+                ) : zoneSlots.error ? (
+                  <p role="alert" className="text-xs text-destructive">
+                    Impossible de charger les créneaux de cette zone — réessayez.
+                  </p>
+                ) : (
+                  <div
+                    className={cn(
+                      "grid gap-2",
+                      offeredSlots.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2",
+                    )}
+                  >
+                    {offeredSlots.map((offer) => (
+                      <ChoiceCard
+                        key={offer.slot}
+                        compact
+                        title={SLOT_LABELS[offer.slot]}
+                        hint={formatSlotRange(offer)}
+                        value={offer.slot}
+                        {...register("slot")}
+                      />
+                    ))}
+                  </div>
+                )}
                 {errors.slot && (
                   <p role="alert" className="mt-2 text-xs text-destructive">
                     {errors.slot.message}

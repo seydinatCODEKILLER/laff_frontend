@@ -2,9 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LocateFixed } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { FormError } from "@/components/shared/form-error";
 import { FormField } from "@/components/shared/form-field";
@@ -39,6 +40,12 @@ interface PickupPointDialogProps {
   onClose: () => void;
 }
 
+/** Leaflet n'existe que dans le navigateur : la carte est chargée à la demande */
+const MapPicker = dynamic(() => import("@/components/shared/map-picker").then((m) => m.MapPicker), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-xl bg-muted/60" aria-hidden />,
+});
+
 const GEOLOCATION_ERRORS: Record<number, string> = {
   1: "Position refusée. Autorisez la localisation dans votre navigateur ou saisissez les coordonnées.",
   2: "Position introuvable. Réessayez ou saisissez les coordonnées.",
@@ -69,6 +76,17 @@ export function PickupPointDialog({ shopId, point, zones, onClose }: PickupPoint
   });
   const pending = create.isPending || update.isPending;
   const zoneItems = zones.map((zone) => ({ value: zone.id, label: zone.name }));
+
+  // Position en cours : alimente la mini-carte, et le viseur part de là.
+  const latWatch = useWatch({ control, name: "latitude" });
+  const lngWatch = useWatch({ control, name: "longitude" });
+  const position =
+    latWatch && lngWatch
+      ? {
+          latitude: Number(latWatch.replace(",", ".")),
+          longitude: Number(lngWatch.replace(/[−–—]/g, "-").replace(",", ".")),
+        }
+      : null;
 
   function done(message: string) {
     toast.success(message);
@@ -202,28 +220,32 @@ export function PickupPointDialog({ shopId, point, zones, onClose }: PickupPoint
                 {locationError}
               </p>
             )}
-            <div className="grid grid-cols-2 gap-3">
-              <FormField label="Latitude" htmlFor="latitude" error={errors.latitude?.message}>
-                <Input
-                  id="latitude"
-                  inputMode="decimal"
-                  placeholder="14.7167"
-                  className="h-10 px-3"
-                  aria-invalid={!!errors.latitude}
-                  {...register("latitude")}
-                />
-              </FormField>
-              <FormField label="Longitude" htmlFor="longitude" error={errors.longitude?.message}>
-                <Input
-                  id="longitude"
-                  inputMode="decimal"
-                  placeholder="-17.4677"
-                  className="h-10 px-3"
-                  aria-invalid={!!errors.longitude}
-                  {...register("longitude")}
-                />
-              </FormField>
-            </div>
+            {errors.latitude || errors.longitude ? (
+              <p role="alert" className="text-xs text-destructive">
+                {errors.latitude?.message ?? errors.longitude?.message}
+              </p>
+            ) : null}
+
+            {/* Mini-carte + viseur plein écran (recherche de lieu incluse) :
+                la position se pose visuellement, plus de coordonnées à taper. */}
+            <MapPicker
+              value={position}
+              onChange={(next) => {
+                const options = { shouldValidate: true, shouldDirty: true } as const;
+                if (!next) {
+                  setValue("latitude", "", options);
+                  setValue("longitude", "", options);
+                  return;
+                }
+                setValue("latitude", next.latitude.toFixed(6), options);
+                setValue("longitude", next.longitude.toFixed(6), options);
+              }}
+            />
+            <p className="text-xs text-muted-foreground">
+              {position
+                ? "Cliquez la carte pour déplacer, ou « Positionner précisément » pour chercher le lieu."
+                : "Cliquez la carte, « Positionner précisément » (recherche de lieu) ou « Utiliser ma position »."}
+            </p>
           </fieldset>
 
           <DialogFooter className="-mx-6 mt-2 -mb-6 px-6 py-4">

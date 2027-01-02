@@ -36,7 +36,7 @@ export function DeliveryRow({
         <p className="flex items-center gap-1.5 text-xs">
           <ModeIcon className="size-3.5 shrink-0" aria-hidden />
           {economy && delivery.scheduledDate && delivery.slot
-            ? `${formatDay(delivery.scheduledDate)}, ${SLOT_LABELS[delivery.slot].title.toLowerCase()}`
+            ? `${formatDay(delivery.scheduledDate)}, ${SLOT_LABELS[delivery.slot].toLowerCase()}`
             : "Rapide"}
         </p>
       </div>

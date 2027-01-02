@@ -16,6 +16,8 @@ import {
   getClientDelivery,
 } from "@/features/client";
 import { ClientDeliveryHero } from "@/features/client/components/client-delivery-hero";
+import { getZoneSlots } from "@/features/pricing/server";
+import { DEFAULT_ZONE_SLOTS, formatSlotRange, SLOT_TITLES } from "@/features/pricing/types";
 
 export const metadata: Metadata = { title: "Livraison" };
 
@@ -35,6 +37,13 @@ export default async function ClientDeliveryPage({
 }) {
   const { deliveryId } = await params;
   const delivery = await getClientDelivery(deliveryId);
+
+  const zoneSlots = await getZoneSlots(delivery.toZoneId).catch(() => null);
+  const slotOptions = (zoneSlots?.slots ?? DEFAULT_ZONE_SLOTS).map((offer) => ({
+    value: offer.slot,
+    label: SLOT_TITLES[offer.slot],
+    hint: formatSlotRange(offer),
+  }));
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
@@ -74,6 +83,7 @@ export default async function ClientDeliveryPage({
               deliveryId={delivery.id}
               scheduledDate={delivery.scheduledDate}
               slot={delivery.slot}
+              slotOptions={slotOptions}
             />
           )}
         </aside>

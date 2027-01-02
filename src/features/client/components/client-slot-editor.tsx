@@ -10,11 +10,12 @@ import { getErrorMessage } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import { useChangeSlot } from "../queries";
 
-const SLOT_OPTIONS = [
-  { value: "MORNING", label: "Matin", hint: "avant 12h" },
-  { value: "AFTERNOON", label: "Après-midi", hint: "avant 16h" },
-  { value: "EVENING", label: "Soir", hint: "avant 20h" },
-] as const satisfies readonly { value: TimeSlot; label: string; hint: string }[];
+/** Un créneau proposé au choix du destinataire. */
+export interface SlotOption {
+  value: TimeSlot;
+  label: string;
+  hint: string;
+}
 
 /** La date de livraison est un jour civil : lue en UTC pour ne pas la décaler. */
 const dayFormat = new Intl.DateTimeFormat("fr-FR", {
@@ -32,16 +33,27 @@ interface ClientSlotEditorProps {
   deliveryId: string;
   scheduledDate: string | null;
   slot: TimeSlot | null;
+  /** Créneaux proposés par la zone de destination (défaut : les standards). */
+  slotOptions?: SlotOption[];
 }
 
 /** Replanification du créneau économique, avant l'attribution du livreur. */
-export function ClientSlotEditor({ deliveryId, scheduledDate, slot }: ClientSlotEditorProps) {
+export function ClientSlotEditor({
+  deliveryId,
+  scheduledDate,
+  slot,
+  slotOptions = [
+    { value: "MORNING", label: "Matin", hint: "08 h – 12 h" },
+    { value: "AFTERNOON", label: "Après-midi", hint: "12 h – 16 h" },
+    { value: "EVENING", label: "Soir", hint: "16 h – 20 h" },
+  ],
+}: ClientSlotEditorProps) {
   const [editing, setEditing] = useState(false);
   const [date, setDate] = useState(scheduledDate?.slice(0, 10) ?? "");
   const [chosen, setChosen] = useState<TimeSlot | null>(slot);
   const change = useChangeSlot();
   const dateId = useId();
-  const current = SLOT_OPTIONS.find((option) => option.value === slot);
+  const current = slotOptions.find((option) => option.value === slot);
 
   function save() {
     if (!date || !chosen) return;
@@ -97,9 +109,9 @@ export function ClientSlotEditor({ deliveryId, scheduledDate, slot }: ClientSlot
             <div
               role="radiogroup"
               aria-label="Moment de la journée"
-              className="grid grid-cols-3 gap-2"
+              className={cn("grid gap-2", slotOptions.length >= 3 ? "grid-cols-3" : "grid-cols-2")}
             >
-              {SLOT_OPTIONS.map((option) => {
+              {slotOptions.map((option) => {
                 const selected = chosen === option.value;
                 return (
                   <button

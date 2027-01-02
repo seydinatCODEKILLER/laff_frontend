@@ -23,7 +23,7 @@ export function AdminDeliveryRow({
   const modeLabel = !economy
     ? "Rapide"
     : delivery.scheduledDate && delivery.slot
-      ? `Économique · ${formatDay(delivery.scheduledDate)}, ${SLOT_LABELS[delivery.slot].title.toLowerCase()}`
+      ? `Économique · ${formatDay(delivery.scheduledDate)}, ${SLOT_LABELS[delivery.slot].toLowerCase()}`
       : "Économique";
   const ModeIcon = economy ? Clock : Zap;
 

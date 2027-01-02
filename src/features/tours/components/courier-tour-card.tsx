@@ -143,7 +143,7 @@ export function CourierTourCard({ tour }: { tour: CourierTour }) {
               <h2 className="font-heading text-xl font-bold">{tour.reference}</h2>
               <p className="text-sm text-muted-foreground">
                 {formatDay(tour.scheduledDate)}
-                {slot ? `, ${slot.label.toLowerCase()} (${slot.hint})` : ""}
+                {slot ? `, ${slot.label.toLowerCase()}` : ""}
               </p>
             </div>
             <span className="rounded-full bg-card px-3 py-1 text-xs font-medium">

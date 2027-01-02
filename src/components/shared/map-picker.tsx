@@ -2,9 +2,11 @@
 
 import "leaflet/dist/leaflet.css";
 import { divIcon } from "leaflet";
-import { useEffect, useMemo } from "react";
+import { Crosshair } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { cn } from "@/lib/utils";
+import { MapRefiner } from "./map-refiner";
 
 export interface MapPosition {
   latitude: number;
@@ -42,6 +44,10 @@ function Focus({ position, focusKey }: { position: MapPosition | null; focusKey:
 }
 
 export function MapPicker({ value, onChange, focusKey = 0, className }: MapPickerProps) {
+  const [refining, setRefining] = useState(false);
+  /** Recentrage de la petite carte après une validation du viseur. */
+  const [internalFocus, setInternalFocus] = useState(0);
+
   // Épingle dorée dessinée en SVG : pas d'image Leaflet à gérer au bundling
   const icon = useMemo(
     () =>
@@ -61,31 +67,56 @@ export function MapPicker({ value, onChange, focusKey = 0, className }: MapPicke
   );
 
   return (
-    <MapContainer
-      center={value ? [value.latitude, value.longitude] : DAKAR}
-      zoom={value ? 15 : 12}
-      className={cn("isolate z-0 h-64 w-full rounded-xl", className)}
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        maxZoom={19}
-      />
-      <ClickHandler onPick={onChange} />
-      <Focus position={value} focusKey={focusKey} />
-      {value && (
-        <Marker
-          position={[value.latitude, value.longitude]}
-          icon={icon}
-          draggable
-          eventHandlers={{
-            dragend: (event) => {
-              const { lat, lng } = event.target.getLatLng();
-              onChange({ latitude: lat, longitude: lng });
-            },
+    <div className="relative">
+      <MapContainer
+        center={value ? [value.latitude, value.longitude] : DAKAR}
+        zoom={value ? 15 : 12}
+        className={cn("isolate z-0 h-64 w-full rounded-xl", className)}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          maxZoom={19}
+        />
+        <ClickHandler onPick={onChange} />
+        <Focus position={value} focusKey={focusKey + internalFocus} />
+        {value && (
+          <Marker
+            position={[value.latitude, value.longitude]}
+            icon={icon}
+            draggable
+            eventHandlers={{
+              dragend: (event) => {
+                const { lat, lng } = event.target.getLatLng();
+                onChange({ latitude: lat, longitude: lng });
+              },
+            }}
+          />
+        )}
+      </MapContainer>
+
+      {/* Le clic reste l'approche rapide ; le viseur prend le relais pour
+          la précision (épingle fixe, carte mobile, plein écran). */}
+      <button
+        type="button"
+        onClick={() => setRefining(true)}
+        className="absolute bottom-3 left-1/2 z-500 flex h-9 -translate-x-1/2 items-center gap-1.5 rounded-full bg-card/95 px-3.5 text-xs font-medium shadow-sm ring-1 ring-foreground/10 backdrop-blur transition-colors outline-none hover:bg-card focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Crosshair className="size-3.5 text-brand" aria-hidden />
+        Positionner précisément
+      </button>
+
+      {refining && (
+        <MapRefiner
+          initial={value}
+          onClose={() => setRefining(false)}
+          onConfirm={(position) => {
+            onChange(position);
+            setInternalFocus((count) => count + 1);
+            setRefining(false);
           }}
         />
       )}
-    </MapContainer>
+    </div>
   );
 }

@@ -62,7 +62,7 @@ export function ClientDeliveryRow({ delivery }: { delivery: ClientDelivery }) {
           <ModeIcon className="size-3.5 shrink-0" aria-hidden />
           <span className="truncate">
             {economy && delivery.scheduledDate && delivery.slot
-              ? `${formatDay(delivery.scheduledDate)}, ${SLOT_LABELS[delivery.slot].title.toLowerCase()}`
+              ? `${formatDay(delivery.scheduledDate)}, ${SLOT_LABELS[delivery.slot].toLowerCase()}`
               : "Rapide"}
           </span>
           <ChevronRight

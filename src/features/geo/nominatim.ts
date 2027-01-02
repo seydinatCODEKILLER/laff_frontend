@@ -5,6 +5,8 @@ export interface NominatimPlace {
   place_id: number;
   lat: string;
   lon: string;
+  /** Nom propre du lieu (marché, hôtel, rue…), vide pour une simple adresse */
+  name?: string;
   display_name: string;
   address?: Record<string, string | undefined>;
 }
@@ -45,7 +47,8 @@ export function toGeoPlace(raw: NominatimPlace): GeoPlace {
   const address = raw.address ?? {};
   const road = firstDefined(address, ["road", "pedestrian", "footway", "residential"]);
   const house = address.house_number;
-  const named = firstDefined(address, ["amenity", "shop", "office", "building", "tourism"]);
+  const named =
+    raw.name?.trim() || firstDefined(address, ["amenity", "shop", "office", "building", "tourism"]);
   const area = firstDefined(address, [
     "neighbourhood",
     "suburb",
@@ -55,9 +58,13 @@ export function toGeoPlace(raw: NominatimPlace): GeoPlace {
   ]);
   const city = firstDefined(address, ["city", "town", "municipality"]);
 
-  const label =
-    house && road ? `${road}, ${house}` : (road ?? named ?? raw.display_name.split(",")[0]!.trim());
-  const secondary = [area, city].filter(Boolean).join(", ");
+  // Un lieu nommé passe avant la rue ; la rue sert aux recherches d'adresse
+  const street = house && road ? `${road}, ${house}` : road;
+  const label = named ?? street ?? raw.display_name.split(",")[0]!.trim();
+  // La rue reste visible sous le nom du lieu, sans répéter le libellé
+  const secondary = [...new Set([street, area, city])]
+    .filter((part) => part && part !== label && !(label === road && part === street))
+    .join(", ");
 
   return {
     id: String(raw.place_id),

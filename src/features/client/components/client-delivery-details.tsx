@@ -68,7 +68,7 @@ export function ClientDeliveryDetails({ delivery }: { delivery: ClientDeliveryDe
           <div className="text-sm text-muted-foreground">
             {economy && delivery.scheduledDate && delivery.slot && (
               <p>
-                {formatDay(delivery.scheduledDate)}, {SLOT_LABELS[delivery.slot].range}
+                {formatDay(delivery.scheduledDate)}, {SLOT_LABELS[delivery.slot].toLowerCase()}
               </p>
             )}
             <p>{CASH_PAYER_LABELS[delivery.cashPayer]}</p>

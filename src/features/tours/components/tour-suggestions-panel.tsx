@@ -162,8 +162,7 @@ export function TourSuggestionsPanel({ pickupPoints }: { pickupPoints: PickupPoi
             <p className="text-sm text-muted-foreground">
               {data.poolSize} livraison{data.poolSize > 1 ? "s" : ""} à regrouper,{" "}
               {data.tours.length} tournée{data.tours.length > 1 ? "s" : ""} possible
-              {data.tours.length > 1 ? "s" : ""}. Durée maximale :{" "}
-              {formatMinutes(data.slotWindowMinutes)}.
+              {data.tours.length > 1 ? "s" : ""}.
             </p>
 
             <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -179,6 +178,9 @@ export function TourSuggestionsPanel({ pickupPoints }: { pickupPoints: PickupPoi
                   <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                     <span>{formatDistance(suggestion.distanceMeters)}</span>
                     <span>{formatMinutes(suggestion.durationMinutes)}</span>
+                    <span title="Intersection des fenêtres de créneau des zones desservies">
+                      sur {formatMinutes(suggestion.windowMinutes)} disponibles
+                    </span>
                     <span>Volume {suggestion.volumeUnits}</span>
                     {suggestion.minVehicle && (
                       <span>{VEHICLE_LABELS[suggestion.minVehicle]} suffit</span>

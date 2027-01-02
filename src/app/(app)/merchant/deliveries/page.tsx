@@ -40,18 +40,16 @@ export default async function DeliveriesPage({
 
   if (shops.length === 0) {
     return (
-      <div className={cn(CARD, "p-6")}>
-        <EmptyState
-          icon={Store}
-          title="Créez d'abord une boutique"
-          description="Les livraisons partent d'une boutique validée par LAFF."
-          action={
-            <Link href={`${ROUTES.merchant}/shops`} className={button}>
-              Mes boutiques
-            </Link>
-          }
-        />
-      </div>
+      <EmptyState
+        icon={Store}
+        title="Créez d'abord une boutique"
+        description="Les livraisons partent d'une boutique validée par LAFF."
+        action={
+          <Link href={`${ROUTES.merchant}/shops`} className={button}>
+            Mes boutiques
+          </Link>
+        }
+      />
     );
   }
 
@@ -96,7 +94,7 @@ export default async function DeliveriesPage({
       <StatusTabs shopId={shop.id} active={status} />
 
       {deliveries.length === 0 ? (
-        <div className={cn(CARD, "p-6")}>
+        <>
           <EmptyState
             icon={Package}
             title={status ? "Aucune livraison avec ce statut" : "Aucune livraison pour l'instant"}
@@ -114,7 +112,7 @@ export default async function DeliveriesPage({
               ) : undefined
             }
           />
-        </div>
+        </>
       ) : (
         <>
           <ul className={cn(CARD, "divide-y divide-foreground/5 overflow-hidden")}>

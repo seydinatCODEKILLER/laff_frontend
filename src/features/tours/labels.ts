@@ -17,10 +17,11 @@ export const TOUR_STATUS_TONES: Record<TourStatus, string> = {
   CANCELLED: "bg-muted text-muted-foreground",
 };
 
-export const SLOT_OPTIONS: { value: Slot; label: string; hint: string }[] = [
-  { value: "MORNING", label: "Matin", hint: "08 h – 12 h" },
-  { value: "AFTERNOON", label: "Après-midi", hint: "12 h – 16 h" },
-  { value: "EVENING", label: "Soir", hint: "16 h – 20 h" },
+/** Libellés des créneaux, sans horaire : ceux-ci varient selon la zone. */
+export const SLOT_OPTIONS: { value: Slot; label: string }[] = [
+  { value: "MORNING", label: "Matin" },
+  { value: "AFTERNOON", label: "Après-midi" },
+  { value: "EVENING", label: "Soir" },
 ];
 
 const VEHICLE_ORDER = ["BICYCLE", "MOTORBIKE", "CAR", "VAN", "TRUCK"] as const;

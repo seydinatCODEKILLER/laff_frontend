@@ -16,7 +16,7 @@ export interface TrackedDelivery {
   id: string;
   reference: string;
   status: TrackingStatus;
-  mode: "EXPRESS" | "ECONOMY";
+  mode: "STANDARD" | "ECONOMY";
   scheduledDate: string | null;
   slot: TrackingSlot | null;
   deliveryCode: string | null;
@@ -24,5 +24,6 @@ export interface TrackedDelivery {
   dropoffAddress: string;
   fromZone: { name: string };
   toZone: { name: string };
+  toZoneId: string;
   history: { status: TrackingStatus; createdAt: string }[];
 }
